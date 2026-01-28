@@ -1,0 +1,63 @@
+
+export interface ScanResult {
+  // App Tracking Fields
+  id: string | number;
+  date: string; // The date the record was created
+  image_date: string; // The date the photo was actually taken
+  img: string;
+  label: string;
+  score: number; // Internal compatibility (maps to overall_rating)
+
+  // Saintsware API Fields
+  overall_rating: number;
+  physique_rating: number;
+  facial_structure_rating: number;
+  facial_shape: string;
+  presence_vibe_rating: number;
+  positive_feedback: string[];
+  negative_feedback: string[];
+  suggestions: string[];
+  resources: string[];
+  evaluator_summary: string;
+  image_evaluation_summary: string;
+  comparative_insights: {
+    overall_percentile: number;
+    facial_structure_percentile: number;
+    physique_percentile: number;
+    presence_percentile: number;
+    summary: string;
+  };
+
+  // UI Convenience (Legacy compatibility)
+  attributes: {
+    face?: string;
+    body?: string;
+    vibe?: string;
+    shape?: string;
+    symmetry?: string;
+    midlineAlign?: string;
+    eyeBalance?: string;
+    jawSymmetry?: string;
+  };
+}
+
+export interface ComparisonResult {
+  wrinkles: string;
+  complexion: string;
+  coloring: string;
+  facialFat: string;
+  bodyComposition: string;
+  musculature: string;
+  posture: string;
+  styleImpact: string;
+  summary: string;
+}
+
+export interface UserState {
+  credits: number;
+  avgScore: number;
+  streak: number;
+  history: ScanResult[];
+}
+
+export type AppTab = 'dashboard' | 'logs' | 'tips' | 'profile' | 'scan' | 'result' | 'comparison';
