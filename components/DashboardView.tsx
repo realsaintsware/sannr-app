@@ -198,7 +198,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
               <div className="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center group-hover:bg-neon-teal/10 transition-colors">
                 <span className="material-symbols-outlined text-gray-400 group-hover:text-neon-teal text-[20px] transition-colors">psychology</span>
               </div>
-              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">MODE_X</span>
+              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">MODE</span>
             </div>
             <div>
               <p className="text-2xl font-bold leading-tight truncate text-white">Analytic</p>
