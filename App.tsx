@@ -112,6 +112,40 @@ const App: React.FC = () => {
     saveData();
   }, [userData]);
 
+  useEffect(() => {
+    // Notify native that UI is ready
+    if (window.Android) {
+        console.log("Sending UI ready message to native");
+      window.Android.postMessage(
+        JSON.stringify({ action: "uiReady" })
+      );
+    } else {
+      
+    }
+
+    // Receive data from native
+    window.receiveFromNative = (payload) => {
+      if (
+        payload &&
+        typeof payload === "object" &&
+        "dailyTokens" in payload
+      ) {
+        const dailyTokens = Number((payload as any).dailyTokens);
+        if (!isNaN(dailyTokens)) {
+          console.log("Received daily tokens from native:", dailyTokens);
+          setUserData(prev => ({
+            ...prev,
+            credits: dailyTokens
+          }));
+        }
+      }
+    };
+
+    return () => {
+      delete window.receiveFromNative;
+    };
+  }, []);
+
   const handleNewScan = (result: Partial<ScanResult>) => {
     const fullResult: ScanResult = {
       ...(result as ScanResult),
@@ -119,7 +153,7 @@ const App: React.FC = () => {
       date: 'NOW',
       image_date: result.image_date || new Date().toISOString().split('T')[0]
     };
-
+    
     setUserData(prev => {
       const newHistory = [fullResult, ...prev.history].slice(0, 15);
       const newAvg = (newHistory.reduce((acc, curr) => acc + curr.overall_rating, 0) / newHistory.length).toFixed(1);
@@ -130,7 +164,7 @@ const App: React.FC = () => {
         avgScore: parseFloat(newAvg)
       };
     });
-    
+  
     setViewingScan(fullResult);
     setActiveTab('result');
   };

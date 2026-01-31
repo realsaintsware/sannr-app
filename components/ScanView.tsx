@@ -204,6 +204,14 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits }) => {
         onResult(mappedResult);
         setIsAnalyzing(false);
       }, 500);
+      if (typeof window.Android !== 'undefined' && window.Android) {
+        console.log("Sending postScan message to native:");
+        window.Android?.postMessage(
+          JSON.stringify({ action: "postScan", payload: mappedResult })
+        );
+      } else {
+        console.log("Not senting to native", mappedResult);
+      }
     } catch (err) {
       console.error("ScanView: Analysis failed", err);
       addLog("ERROR: API sequence interrupted.");

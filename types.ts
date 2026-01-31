@@ -61,3 +61,13 @@ export interface UserState {
 }
 
 export type AppTab = 'dashboard' | 'logs' | 'tips' | 'profile' | 'scan' | 'result' | 'comparison';
+
+// Global declarations for Native Android Bridge
+declare global {
+  interface Window {
+    Android?: {
+      postMessage: (message: string) => void;
+    };
+    receiveFromNative?: (payload: any) => void;
+  }
+}
