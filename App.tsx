@@ -115,7 +115,7 @@ const App: React.FC = () => {
   useEffect(() => {
     // Notify native that UI is ready
     if (window.Android) {
-        console.log("Sending UI ready message to native");
+      console.log("Sending UI ready message to native");
       window.Android.postMessage(
         JSON.stringify({ action: "uiReady" })
       );
@@ -125,6 +125,7 @@ const App: React.FC = () => {
 
     // Receive data from native
     window.receiveFromNative = (payload) => {
+      console.log("Received data from native:", payload);
       if (
         payload &&
         typeof payload === "object" &&
@@ -138,6 +139,39 @@ const App: React.FC = () => {
             credits: dailyTokens
           }));
         }
+      } else if (payload && typeof payload === "object" && "scans" in payload) {
+        const scansRaw = (payload as any).scans;
+        console.log("Received scans from native:", scansRaw);
+
+        const parsed = Array.isArray(scansRaw)
+          ? scansRaw
+          : (typeof scansRaw === "string" ? JSON.parse(scansRaw) : []);
+
+        if (!Array.isArray(parsed)) return;
+
+        const normalized = parsed.map((s: any, i: number) => {
+          const overall = Number(s.overall ?? s.overall_rating ?? s.score ?? 0);
+
+          return {
+            ...s,
+            id: s.id ?? Date.now() + i,
+
+            // Dashboard expects these:
+            img: s.img ?? s.imageUri ?? s.image_uri ?? "",
+            score: Number(s.score ?? overall),
+            overall_rating: Number(s.overall_rating ?? overall),
+            image_date: s.image_date ?? s.imageDate ?? s.date ?? "",
+
+            // keep label consistent too
+            label: s.label ?? s.facialShape ?? ""
+          };
+        });
+
+        console.log("scansRaw type:", typeof scansRaw, "isArray:", Array.isArray(scansRaw));
+        console.log("parsed length:", Array.isArray(parsed) ? parsed.length : "not array");
+        console.log("first parsed item:", Array.isArray(parsed) ? parsed[0] : parsed);
+
+        setUserData(prev => ({ ...prev, history: normalized }));
       }
     };
 
@@ -153,7 +187,7 @@ const App: React.FC = () => {
       date: 'NOW',
       image_date: result.image_date || new Date().toISOString().split('T')[0]
     };
-    
+
     setUserData(prev => {
       const newHistory = [fullResult, ...prev.history].slice(0, 15);
       const newAvg = (newHistory.reduce((acc, curr) => acc + curr.overall_rating, 0) / newHistory.length).toFixed(1);
