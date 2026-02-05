@@ -205,7 +205,7 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits }) => {
         setIsAnalyzing(false);
       }, 500);
       if (typeof window.Android !== 'undefined' && window.Android) {
-        console.log("Sending postScan message to native:");
+        console.log("[SANNR DEBUG] postScan payload:", JSON.stringify(mappedResult, null, 2));
         window.Android?.postMessage(
           JSON.stringify({ action: "postScan", payload: mappedResult })
         );

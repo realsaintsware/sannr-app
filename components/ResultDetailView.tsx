@@ -12,6 +12,8 @@ interface ResultDetailViewProps {
 }
 
 const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBack, onUpdateScan }) => {
+  console.log("[SANNR DEBUG] ResultDetailView received scan:", JSON.stringify(scan, null, 2));
+
   const [scanExpanded, setScanExpanded] = useState(false);
   const [isDateExpanded, setIsDateExpanded] = useState(false);
   const [positiveMarkersExpanded, setPositiveMarkersExpanded] = useState(true);
@@ -38,7 +40,13 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   const shareRef = useRef<HTMLDivElement>(null);
 
   // Edit Date State
-  const [tempDate, setTempDate] = useState(scan.image_date);
+  const [tempDate, setTempDate] = useState(scan?.image_date ?? new Date().toISOString().split('T')[0]);
+
+  // Keep edit-date modal in sync when navigating between scans
+  useEffect(() => {
+    setTempDate(scan?.image_date ?? new Date().toISOString().split('T')[0]);
+  }, [scan?.id, scan?.image_date]);
+
 
   // Draggable State for the HUD
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -216,9 +224,45 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
     );
   }
 
+  // If scan is missing (race condition or bad selection), show a safe fallback instead of a blank screen.
+  if (!scan) {
+    return (
+      <div className="fixed inset-0 bg-black text-white flex flex-col">
+        <div className="px-6 pt-10 pb-4 flex items-center justify-between border-b border-white/10 bg-black/60 backdrop-blur">
+          <button
+            onClick={onBack}
+            className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center"
+            aria-label="Back"
+          >
+            <ChevronLeft size={20} className="text-white" />
+          </button>
+          <div className="text-center">
+            <div className="text-[11px] font-black tracking-[0.25em] uppercase text-white/80">Result</div>
+            <div className="text-[8px] font-mono text-white/40 tracking-widest uppercase">no scan loaded</div>
+          </div>
+          <div className="w-12 h-12" />
+        </div>
+
+        <div className="flex-1 flex items-center justify-center px-8">
+          <div className="max-w-sm w-full bg-white/5 border border-white/10 rounded-2xl p-6 text-center">
+            <div className="text-lg font-black italic tracking-tight">Nothing to display</div>
+            <p className="text-white/60 text-sm mt-2">
+              This usually means the selected scan doesn’t exist in Room yet, or the selection payload was empty.
+            </p>
+            <button
+              onClick={onBack}
+              className="mt-5 w-full h-12 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 transition font-black uppercase tracking-widest text-[10px]"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Subtle lift for expansion to prevent overlapping focus areas while keeping metrics visible
   const expansionLift = scanExpanded ? -20 : 0;
-  if (!scan) return null;
 
   return (
     <div className="relative w-full flex flex-col bg-black overflow-x-hidden">

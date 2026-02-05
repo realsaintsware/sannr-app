@@ -1,10 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { History, ChevronRight, Search, ArrowUpDown, Calendar, Star, User, Activity, Zap, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Activity, ArrowUpDown, Calendar, ChevronRight, History, Star, Trash2, User, Zap } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
 
 interface LogsViewProps {
   userData: UserState;
   onSelectScan: (scan: ScanResult) => void;
+  /**
+   * Legacy prop (local-only state mutation). Kept optional for backwards compat,
+   * but Room should be the only source of truth for history.
+   */
   onUpdateUser?: React.Dispatch<React.SetStateAction<UserState>>;
 }
 
@@ -16,7 +20,7 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
   const sortedHistory = useMemo(() => {
-    const history = [...userData.history];
+    const history = [...(userData.history || [])];
     return history.sort((a, b) => {
       let valA: any = a[sortBy];
       let valB: any = b[sortBy];
@@ -39,23 +43,41 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
     setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
   };
 
+  /**
+   * Room is the source of truth for scan history.
+   * Deleting a scan must be requested via native so Room can persist + rehydrate.
+   * We do NOT mutate history locally here.
+   */
   const handleDelete = (e: React.MouseEvent, scanId: string | number) => {
     e.stopPropagation(); // Prevent opening the scan
-    if (window.confirm("ARE YOU SURE? THIS EVALUATION WILL BE PERMANENTLY DELETED.")) {
-      if (onUpdateUser) {
-        onUpdateUser(prev => {
-          const newHistory = prev.history.filter(h => h.id !== scanId);
-          const newAvg = newHistory.length > 0 
-            ? parseFloat((newHistory.reduce((acc, curr) => acc + (curr.overall_rating || 0), 0) / newHistory.length).toFixed(1))
-            : 0;
-          
-          return {
-            ...prev,
-            history: newHistory,
-            avgScore: newAvg
-          };
-        });
+
+    if (!window.confirm('ARE YOU SURE? THIS EVALUATION WILL BE PERMANENTLY DELETED.')) return;
+
+    try {
+      // Prefer native bridge.
+      if (typeof window.Android !== 'undefined' && window.Android) {
+        window.Android?.postMessage(
+          JSON.stringify({
+            action: 'deleteScan',
+            payload: { id: scanId }
+          })
+        );
+        return;
       }
+
+      // Web-only fallback: if legacy local deletion is still desired in web builds,
+      // allow it ONLY when onUpdateUser is provided.
+      if (onUpdateUser) {
+        onUpdateUser(prev => ({
+          ...prev,
+          history: (prev.history || []).filter(h => h.id !== scanId)
+        }));
+      } else {
+        console.warn('Delete requested but native bridge missing and no onUpdateUser provided.');
+      }
+    } catch (err) {
+      console.error('Failed to request deleteScan', err);
+      alert('Failed to delete evaluation.');
     }
   };
 
