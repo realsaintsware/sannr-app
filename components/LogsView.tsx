@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, ArrowUpDown, Calendar, ChevronRight, History, Star, Trash2, User, Zap } from 'lucide-react';
+import { Activity, ArrowUpDown, Calendar, ChevronRight, History, Star, Trash2, User, Zap, X, Check, AlertTriangle } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
 
 interface LogsViewProps {
@@ -18,6 +18,8 @@ type SortOrder = 'asc' | 'desc';
 const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUser }) => {
   const [sortBy, setSortBy] = useState<SortField>('image_date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [scanToDelete, setScanToDelete] = useState<ScanResult | null>(null);
 
   const sortedHistory = useMemo(() => {
     const history = [...(userData.history || [])];
@@ -44,24 +46,34 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
   };
 
   /**
+   * Opens the delete confirmation modal
+   */
+  const handleDeleteClick = (e: React.MouseEvent, scan: ScanResult) => {
+    e.stopPropagation(); // Prevent opening the scan
+    setScanToDelete(scan);
+    setShowDeleteModal(true);
+  };
+
+  /**
    * Room is the source of truth for scan history.
    * Deleting a scan must be requested via native so Room can persist + rehydrate.
-   * We do NOT mutate history locally here.
+   * Native sends back updated scans list after successful delete.
    */
-  const handleDelete = (e: React.MouseEvent, scanId: string | number) => {
-    e.stopPropagation(); // Prevent opening the scan
-
-    if (!window.confirm('ARE YOU SURE? THIS EVALUATION WILL BE PERMANENTLY DELETED.')) return;
+  const confirmDelete = () => {
+    if (!scanToDelete) return;
 
     try {
       // Prefer native bridge.
       if (typeof window.Android !== 'undefined' && window.Android) {
+        console.log("[SANNR DEBUG] deleteScan scanId:", scanToDelete.id);
         window.Android?.postMessage(
           JSON.stringify({
             action: 'deleteScan',
-            payload: { id: scanId }
+            scanId: scanToDelete.id
           })
         );
+        setShowDeleteModal(false);
+        setScanToDelete(null);
         return;
       }
 
@@ -70,11 +82,14 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
       if (onUpdateUser) {
         onUpdateUser(prev => ({
           ...prev,
-          history: (prev.history || []).filter(h => h.id !== scanId)
+          history: (prev.history || []).filter(h => h.id !== scanToDelete.id)
         }));
       } else {
         console.warn('Delete requested but native bridge missing and no onUpdateUser provided.');
       }
+
+      setShowDeleteModal(false);
+      setScanToDelete(null);
     } catch (err) {
       console.error('Failed to request deleteScan', err);
       alert('Failed to delete evaluation.');
@@ -138,16 +153,72 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
             </div>
           ) : (
             sortedHistory.map((scan) => (
-              <HistoryCard 
-                key={scan.id} 
-                scan={scan} 
-                onClick={() => onSelectScan(scan)} 
-                onDelete={(e) => handleDelete(e, scan.id)}
+              <HistoryCard
+                key={scan.id}
+                scan={scan}
+                onClick={() => onSelectScan(scan)}
+                onDelete={(e) => handleDeleteClick(e, scan)}
               />
             ))
           )}
         </div>
       </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {showDeleteModal && scanToDelete && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+          <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+            <div className="px-6 pt-8 pb-4 text-center">
+              <div className="w-14 h-14 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+                <AlertTriangle size={24} className="text-red-500" />
+              </div>
+              <h3 className="text-xl font-black italic uppercase tracking-tighter text-white leading-none">Delete Evaluation</h3>
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mt-3 leading-relaxed">This action cannot be undone</p>
+            </div>
+
+            {/* Preview of scan to delete */}
+            <div className="px-6 pb-4">
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-3 flex items-center gap-3">
+                <div
+                  className="w-14 h-14 rounded-xl bg-gray-800 bg-cover bg-center shrink-0"
+                  style={{ backgroundImage: `url(${scanToDelete.img})` }}
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide">
+                    {scanToDelete.image_date || scanToDelete.date}
+                  </p>
+                  <p className="text-sm font-black text-white truncate uppercase italic tracking-tighter">
+                    {scanToDelete.label || 'Evaluation'}
+                  </p>
+                  <p className="text-[10px] font-bold text-[#00E5FF]">
+                    Score: {(scanToDelete.overall_rating || scanToDelete.score || 0).toFixed(1)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 pt-2 space-y-4">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setScanToDelete(null);
+                  }}
+                  className="flex-1 h-14 rounded-2xl border border-white/10 bg-white/5 text-[10px] font-black text-gray-400 uppercase tracking-widest active:scale-95 transition-all"
+                >
+                  <X size={14} className="inline mr-1" /> Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="flex-1 h-14 rounded-2xl bg-red-500 text-[10px] font-black text-white uppercase tracking-widest active:scale-95 transition-all shadow-[0_0_20px_rgba(239,68,68,0.3)]"
+                >
+                  <Trash2 size={14} className="inline mr-1" /> Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

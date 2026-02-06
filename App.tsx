@@ -95,6 +95,7 @@ const App: React.FC = () => {
 
         // Debug: log the first scan's raw structure to see what Room is sending
         if (parsed.length > 0) {
+          console.log('[SANNR DEBUG] Scan length:', parsed.length);
           console.log('[SANNR DEBUG] Raw scan from Room:', JSON.stringify(parsed[0], null, 2));
           console.log('[SANNR DEBUG] Raw scan keys:', Object.keys(parsed[0]));
         }
