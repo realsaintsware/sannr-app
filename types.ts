@@ -27,6 +27,7 @@ export interface ScanResult {
     presence_percentile: number;
     summary: string;
   };
+  comparativeOverall?: number;
 
   // UI Convenience (Legacy compatibility)
   attributes: {

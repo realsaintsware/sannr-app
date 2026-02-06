@@ -154,8 +154,11 @@ const App: React.FC = () => {
               comparativeInsightsRaw = null;
             }
           }
+          // Normalize comparativeOverall (direct percentile field from Room)
+          const comparativeOverall = Number(s.comparativeOverall ?? s.comparative_overall ?? 0);
+
           const comparativeInsights = comparativeInsightsRaw ?? {
-            overall_percentile: s.overall_percentile ?? s.overallPercentile ?? 0,
+            overall_percentile: s.overall_percentile ?? s.overallPercentile ?? comparativeOverall ?? 0,
             facial_structure_percentile: s.facial_structure_percentile ?? s.facialStructurePercentile ?? 0,
             physique_percentile: s.physique_percentile ?? s.physiquePercentile ?? 0,
             presence_percentile: s.presence_percentile ?? s.presencePercentile ?? 0,
@@ -180,7 +183,8 @@ const App: React.FC = () => {
             resources: resources,
             evaluator_summary: evaluatorSummary,
             image_evaluation_summary: imageEvaluationSummary,
-            comparative_insights: comparativeInsights
+            comparative_insights: comparativeInsights,
+            comparativeOverall: comparativeOverall
           } as ScanResult;
         });
 

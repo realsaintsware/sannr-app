@@ -60,6 +60,17 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
 
   const dynamicStreak = calculateStreak();
 
+  // Calculate average percentile from history
+  const avgPercentile = history.length > 0
+    ? Math.round(
+        history.reduce((acc, curr) => {
+          const percentile = curr.comparative_insights?.overall_percentile ?? curr.comparativeOverall ?? 0;
+          return acc + percentile;
+        }, 0) / history.length
+      )
+    : 0;
+  const percentileLabel = avgPercentile >= 50 ? 'Upper' : 'Lower';
+
   // Configuration for the SVG chart dimensions
   const width = 400;
   const height = 90; 
@@ -168,10 +179,6 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
           </div>
 
           <div className="flex justify-between items-center text-sm text-gray-400">
-            <p className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-neon-teal">verified</span>
-              <span className="truncate">Upper <span className="text-white font-medium">15% percentile</span></span>
-            </p>
             <p className="text-[10px] font-mono bg-white/5 px-2 py-0.5 rounded border border-white/10 uppercase">v2.0_Active</p>
           </div>
         </div>
@@ -192,17 +199,19 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
               </p>
             </div>
           </div>
-          
+
+          {/* Percentile Card */}
           <div className="flex flex-col justify-between gap-2 rounded-xl py-3 px-4 bg-surface-dark border border-white/5 hover:border-neon-teal/30 transition-all group">
             <div className="flex justify-between items-center">
               <div className="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center group-hover:bg-neon-teal/10 transition-colors">
-                <span className="material-symbols-outlined text-gray-400 group-hover:text-neon-teal text-[20px] transition-colors">psychology</span>
+                <span className="material-symbols-outlined text-gray-400 group-hover:text-neon-teal text-[20px] transition-colors">verified</span>
               </div>
-              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">MODE</span>
+              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">Percentile</span>
             </div>
             <div>
-              <p className="text-2xl font-bold leading-tight truncate text-white">Analytic</p>
-              <p className="text-gray-500 text-[10px] font-medium uppercase tracking-wider">AI Persona</p>
+              <p className="text-2xl font-bold leading-tight text-white group-hover:text-neon-teal transition-colors">
+                {percentileLabel} <span className="text-neon-teal">{avgPercentile}%</span>
+              </p>
             </div>
           </div>
         </div>
