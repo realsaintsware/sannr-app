@@ -60,13 +60,10 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
 
   const dynamicStreak = calculateStreak();
 
-  // Calculate average percentile from history
+  // Calculate average comparativeOverall from all scans
   const avgPercentile = history.length > 0
     ? Math.round(
-        history.reduce((acc, curr) => {
-          const percentile = curr.comparative_insights?.overall_percentile ?? curr.comparativeOverall ?? 0;
-          return acc + percentile;
-        }, 0) / history.length
+        history.reduce((acc, curr) => acc + (curr.comparativeOverall ?? 0), 0) / history.length
       )
     : 0;
   const percentileLabel = avgPercentile >= 50 ? 'Upper' : 'Lower';

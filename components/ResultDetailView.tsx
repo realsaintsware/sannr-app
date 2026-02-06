@@ -406,7 +406,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                   <span className="text-[9px] font-black text-[#00E5FF] tracking-[0.2em] whitespace-nowrap">Evaluation Vector</span>
                 </div>
                 <h2 className="text-xl font-black text-white italic tracking-tighter leading-tight break-words">
-                  {scan.image_evaluation_summary || "Vector Analysis Complete"}
+                  {scan.image_summary || "Vector Analysis Complete"}
                 </h2>
               </div>
               

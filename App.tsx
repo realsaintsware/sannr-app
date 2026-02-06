@@ -142,7 +142,7 @@ const App: React.FC = () => {
           // Normalize summary fields
           // Room sends: summary, imageSummary
           const evaluatorSummary = s.evaluator_summary ?? s.evaluatorSummary ?? s.summary ?? '';
-          const imageEvaluationSummary = s.image_evaluation_summary ?? s.imageEvaluationSummary ?? s.imageSummary ?? s.image_summary ?? '';
+          const imageSummary = s.image_summary ?? s.imageSummary ?? s.image_evaluation_summary ?? s.imageEvaluationSummary ?? '';
           const facialShape = s.facial_shape ?? s.facialShape ?? s.faceShape ?? '';
 
           // Normalize comparative insights (may come as JSON string from Room)
@@ -182,7 +182,7 @@ const App: React.FC = () => {
             suggestions: suggestions,
             resources: resources,
             evaluator_summary: evaluatorSummary,
-            image_evaluation_summary: imageEvaluationSummary,
+            image_summary: imageSummary,
             comparative_insights: comparativeInsights,
             comparativeOverall: comparativeOverall
           } as ScanResult;

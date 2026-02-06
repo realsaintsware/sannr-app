@@ -19,7 +19,7 @@ export interface ScanResult {
   suggestions: string[];
   resources: string[];
   evaluator_summary: string;
-  image_evaluation_summary: string;
+  image_summary: string;
   comparative_insights: {
     overall_percentile: number;
     facial_structure_percentile: number;

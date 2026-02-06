@@ -34,7 +34,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
         'overall_rating', 'physique_rating', 'facial_structure_rating', 
         'facial_shape', 'presence_vibe_rating', 'positive_feedback', 
         'negative_feedback', 'suggestions', 'resources', 
-        'evaluator_summary', 'image_evaluation_summary', 
+        'evaluator_summary', 'image_summary', 
         'comparative_insights', 'attributes'
       ];
       
