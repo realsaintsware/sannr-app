@@ -310,13 +310,13 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
 
           {/* Action Button Column (Share, Compare, Date) */}
           <div className="absolute top-10 right-6 z-20 flex flex-col items-end gap-3 no-share">
-            <button 
+            {/* <button 
               onClick={handleShare}
               disabled={isSharing}
               className="p-3 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-white active:scale-90 transition-transform shadow-xl flex items-center justify-center disabled:opacity-50"
             >
               {isSharing ? <Loader2 size={20} className="animate-spin" /> : <Share2 size={20} />}
-            </button>
+            </button> */}
             
             <button 
               onClick={() => setShowCompareModal(true)}
