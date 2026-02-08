@@ -180,7 +180,7 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits }) => {
         suggestions: response.suggestions || [],
         resources: response.resources || [],
         evaluator_summary: response.evaluator_summary || "Subject analysis finalized.",
-        image_summary: response.image_summary || response.image_evaluation_summary || "Vector Evaluation Complete",
+        image_summary: response.image_summary || response.evaluation_summary || "Vector Evaluation Complete",
         comparative_insights: response.comparative_insights || {
           overall_percentile: 0,
           facial_structure_percentile: 0,

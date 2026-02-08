@@ -74,7 +74,14 @@ const App: React.FC = () => {
       if (payload && typeof payload === 'object' && 'dailyTokens' in payload) {
         const dailyTokens = Number((payload as any).dailyTokens);
         if (!Number.isNaN(dailyTokens)) {
-          setUserData(prev => ({ ...prev, credits: dailyTokens }));
+          console.log('[SANNR DEBUG] Daily tokens:', dailyTokens);
+        }
+        if ('tokens' in payload) {
+          setUserData(prev => ({ ...prev, credits: (payload as any).tokens }));
+          console.log('[SANNR DEBUG] Received monthly tokens field:', (payload as any).tokens);
+        }
+        if ('plan' in payload) {          
+          console.log('[SANNR DEBUG] Received plan field:', (payload as any).plan);
         }
         return;
       }

@@ -66,7 +66,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
         history.reduce((acc, curr) => acc + (curr.comparativeOverall ?? 0), 0) / history.length
       )
     : 0;
-  const percentileLabel = avgPercentile >= 50 ? 'Upper' : 'Lower';
+  const percentileLabel = avgPercentile >= 50 ? 'Top' : 'Bottom';
 
   // Configuration for the SVG chart dimensions
   const width = 400;
@@ -79,15 +79,21 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
       // If no data, return a baseline path
       return `M0,${height - padding} L${width},${height - padding}`;
     }
-    
-    const scores = [...history].slice(0, 6).reverse().map(s => s.overall_rating || s.score || 0);
-    
+
+    // Sort by date (oldest first), take last 6, to show progression from left (oldest) to right (newest)
+    const sortedByDate = [...history].sort((a, b) => {
+      const dateA = new Date(a.image_date || a.date || 0).getTime();
+      const dateB = new Date(b.image_date || b.date || 0).getTime();
+      return dateA - dateB;
+    });
+    const scores = sortedByDate.slice(-6).map(s => s.overall_rating || s.score || 0);
+
     if (scores.length === 1) {
       // If only one score, draw a flat line at that score's height
       const y = height - (scores[0] / 10 * (height - padding * 2) + padding);
       return `M0,${y} L${width},${y}`;
     }
-    
+
     const step = width / (scores.length - 1);
     let path = `M0,${height - (scores[0] / 10 * (height - padding * 2) + padding)}`;
     scores.forEach((s, i) => {
@@ -155,17 +161,26 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
               <line stroke="white" strokeOpacity="0.05" strokeWidth="1" x1="0" x2={width} y1={height * 0.8} y2={height * 0.8}></line>
               <path d={areaPath} fill="url(#chartGradient)"></path>
               <path className="chart-path" d={chartPath} fill="none" stroke="#00f0ff" strokeLinecap="round" strokeWidth="3"></path>
-              {history.length > 0 && (
-                <circle 
-                  className="shadow-neon" 
-                  cx={width} 
-                  cy={height - ((history[0].overall_rating || history[0].score || 0) / 10 * (height - padding * 2) + padding)} 
-                  fill="#00f0ff" 
-                  r="4" 
-                  stroke="#000" 
-                  strokeWidth="1" 
-                />
-              )}
+              {history.length > 0 && (() => {
+                // Get the newest scan by date for the endpoint dot
+                const newestScan = [...history].sort((a, b) => {
+                  const dateA = new Date(a.image_date || a.date || 0).getTime();
+                  const dateB = new Date(b.image_date || b.date || 0).getTime();
+                  return dateB - dateA;
+                })[0];
+                const newestScore = newestScan.overall_rating || newestScan.score || 0;
+                return (
+                  <circle
+                    className="shadow-neon"
+                    cx={width}
+                    cy={height - (newestScore / 10 * (height - padding * 2) + padding)}
+                    fill="#00f0ff"
+                    r="4"
+                    stroke="#000"
+                    strokeWidth="1"
+                  />
+                );
+              })()}
             </svg>
             <div className="absolute inset-0 flex justify-between items-end pointer-events-none px-1">
               <span className="text-[8px] text-gray-600 font-mono">HIST</span>
@@ -188,7 +203,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
               <div className="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center group-hover:bg-neon-teal/10 transition-colors">
                 <span className="material-symbols-outlined text-gray-400 group-hover:text-neon-teal text-[20px] transition-colors">local_fire_department</span>
               </div>
-              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">Current Streak</span>
+              <span className="text-[13px] text-neon-teal/70 font-mono uppercase">Current Streak</span>
             </div>
             <div>
               <p className="text-2xl font-bold leading-tight text-white group-hover:text-neon-teal transition-colors">
@@ -203,11 +218,11 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
               <div className="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center group-hover:bg-neon-teal/10 transition-colors">
                 <span className="material-symbols-outlined text-gray-400 group-hover:text-neon-teal text-[20px] transition-colors">verified</span>
               </div>
-              <span className="text-[10px] text-neon-teal/50 font-mono uppercase">Percentile</span>
+              <span className="text-[13px] text-neon-teal/70 font-mono uppercase">Percentile</span>
             </div>
             <div>
               <p className="text-2xl font-bold leading-tight text-white group-hover:text-neon-teal transition-colors">
-                {percentileLabel} <span className="text-neon-teal">{avgPercentile}%</span>
+                {percentileLabel} <span className="text-neon-teal">{100 - avgPercentile}%</span>
               </p>
             </div>
           </div>
@@ -230,7 +245,11 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
           <div className="flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 no-scrollbar snap-x">
             {history.length > 0 ? (
               <>
-                {history.map((scan) => (
+                {[...history].sort((a, b) => {
+                  const dateA = new Date(a.image_date || a.date || 0).getTime();
+                  const dateB = new Date(b.image_date || b.date || 0).getTime();
+                  return dateB - dateA;
+                }).map((scan) => (
                   <div 
                     key={scan.id} 
                     onClick={() => onSelectScan(scan)}
@@ -250,7 +269,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
                       </div>
                     </div>
                     <div className="mt-1 px-0.5">
-                      <p className="text-[10px] font-bold text-gray-500 font-mono uppercase tracking-wider">
+                      <p className="text-[12px] font-bold text-gray-500 font-mono uppercase tracking-wider">
                         {scan.image_date || scan.date}
                       </p>
                     </div>

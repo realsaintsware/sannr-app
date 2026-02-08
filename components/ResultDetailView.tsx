@@ -164,6 +164,18 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   };
 
   const handleUpdateDate = () => {
+    // Update native/Room
+    if (typeof window.Android !== 'undefined' && window.Android) {
+      console.log("[SANNR DEBUG] updateScanDate scanId:", scan.id, "date:", tempDate);
+      window.Android?.postMessage(
+        JSON.stringify({
+          action: 'updateScanDate',
+          scanId: scan.id,
+          date: tempDate
+        })
+      );
+    }
+    // Update local state for immediate UI feedback
     onUpdateScan({ ...scan, image_date: tempDate });
     setShowEditDateModal(false);
   };

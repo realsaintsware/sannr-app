@@ -243,7 +243,7 @@ const HistoryCard: React.FC<{ scan: ScanResult; onClick: () => void; onDelete: (
               {scan.image_date || scan.date}
             </span>
           </div>
-          <div className="text-sm font-black text-white truncate uppercase italic tracking-tighter">{scan.label}</div>
+          <div className="text-sm font-normal text-white truncate uppercase italic tracking-tighter">{scan.image_summary}</div>
         </div>
         
         <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
