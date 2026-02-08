@@ -514,7 +514,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                 >
                   {scan.positive_feedback?.map((f, i) => (
                     <div key={i} className="shrink-0 w-[85vw] snap-center bg-white/5 border border-white/10 rounded-3xl p-6 min-h-[140px] flex flex-col justify-center text-center">
-                       <p className="text-white/90 text-sm leading-relaxed font-medium uppercase tracking-tight italic">
+                       <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">
                           "{f}"
                        </p>
                     </div>
@@ -554,7 +554,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                 >
                   {scan.negative_feedback?.map((f, i) => (
                     <div key={i} className="shrink-0 w-[85vw] snap-center bg-white/5 border border-white/10 rounded-3xl p-6 min-h-[140px] flex flex-col justify-center text-center">
-                       <p className="text-white/90 text-sm leading-relaxed font-medium uppercase tracking-tight italic">
+                       <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">
                           "{f}"
                        </p>
                     </div>
@@ -594,7 +594,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                 >
                   {scan.suggestions?.map((f, i) => (
                     <div key={i} className="shrink-0 w-[85vw] snap-center bg-white/5 border border-white/10 rounded-3xl p-6 min-h-[140px] flex flex-col justify-center text-center">
-                       <p className="text-white/90 text-sm leading-relaxed font-medium uppercase tracking-tight italic">
+                       <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">
                           "{f}"
                        </p>
                     </div>
@@ -709,40 +709,55 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
               <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">Baseline Comparison</h2>
               <p className="text-[10px] font-bold text-[#00E5FF] uppercase tracking-widest mt-1">Select vector for variance report</p>
             </div>
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={handleStartComparison}
-                disabled={!selectedForComparison || isComparing}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-90 ${selectedForComparison && !isComparing ? 'bg-[#00E5FF] text-black shadow-[0_0_20px_rgba(0,229,255,0.4)]' : 'bg-white/5 border border-white/10 text-gray-700'}`}
-              >
-                {isComparing ? <Loader2 size={20} className="animate-spin" /> : <Check size={24} strokeWidth={3} />}
-              </button>
-              <button onClick={() => setShowCompareModal(false)} className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white active:scale-90">
-                <X size={24} />
-              </button>
-            </div>
+            <button onClick={() => setShowCompareModal(false)} className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white active:scale-90">
+              <X size={24} />
+            </button>
           </div>
-          
+
           <div className="flex-1 overflow-y-auto px-6 pt-6 space-y-4 no-scrollbar pb-32">
             {history.filter(h => h.id !== scan.id).map(h => {
               const displayScore = h.overall_rating || h.score || 0;
+              const isSelected = selectedForComparison?.id === h.id;
               return (
-                <button
-                  key={h.id}
-                  onClick={() => setSelectedForComparison(h)}
-                  className={`w-full p-3 flex items-center gap-4 rounded-3xl border transition-all ${selectedForComparison?.id === h.id ? 'bg-[#00E5FF]/10 border-[#00E5FF] shadow-lg' : 'bg-white/5 border-white/10'}`}
-                >
-                  <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-900 shrink-0 border border-white/10 relative">
-                    <img src={h.img} className="w-full h-full object-cover" alt="Scan thumbnail" />
-                    <div className="absolute bottom-1 right-1 bg-black/80 px-2 py-0.5 rounded-lg text-[10px] font-black text-white border border-white/10 backdrop-blur-md">
-                      {displayScore.toFixed(1)}
+                <div key={h.id} className="relative">
+                  <button
+                    onClick={() => setSelectedForComparison(isSelected ? null : h)}
+                    className={`w-full p-3 flex items-center gap-4 rounded-3xl border transition-all ${isSelected ? 'bg-[#00E5FF]/10 border-[#00E5FF] shadow-lg' : 'bg-white/5 border-white/10'}`}
+                  >
+                    <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-900 shrink-0 border border-white/10 relative">
+                      <img src={h.img} className="w-full h-full object-cover" alt="Scan thumbnail" />
+                      <div className="absolute bottom-1 right-1 bg-black/80 px-2 py-0.5 rounded-lg text-[10px] font-black text-white border border-white/10 backdrop-blur-md">
+                        {displayScore.toFixed(1)}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex-1 text-left py-1">
-                    <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{formatDateString(h.image_date)}</span>
-                    <div className="text-sm font-black text-white uppercase italic tracking-tighter">{h.image_summary || "IDENTIFIED"}</div>
-                  </div>
-                </button>
+                    <div className={`flex-1 text-left py-1 transition-opacity duration-300 ${isSelected ? 'opacity-0' : 'opacity-100'}`}>
+                      <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{formatDateString(h.image_date)}</span>
+                      <div className="text-sm font-black text-white uppercase italic tracking-tighter">{h.image_summary || "IDENTIFIED"}</div>
+                    </div>
+                  </button>
+
+                  {/* Run Comparison button overlay */}
+                  {isSelected && (
+                    <button
+                      onClick={handleStartComparison}
+                      disabled={isComparing}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 h-12 px-4 rounded-2xl font-black text-[9px] tracking-[0.2em] uppercase transition-all flex items-center justify-center gap-2 active:scale-95 border bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.3)] hover:bg-[#00E5FF]/15"
+                    >
+                      {isComparing ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <>
+                          <Layers size={14} />
+                          <span>Run Comparison</span>
+                          <div className="px-1.5 py-0.5 rounded bg-black/20 border border-[#00E5FF]/30 text-[8px] flex items-center gap-1">
+                            <Star size={7} fill="currentColor" />
+                            1
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>

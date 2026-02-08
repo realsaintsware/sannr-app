@@ -173,9 +173,9 @@ const ComparisonRow: React.FC<{ icon: React.ReactNode; label: string; value: str
   <div className="space-y-2">
     <div className="flex items-center gap-2 opacity-60">
       {icon}
-      <span className="text-[9px] font-bold text-gray-400 tracking-widest uppercase">{label}</span>
+      <span className="text-[11px] font-bold text-gray-400 tracking-widest uppercase">{label}</span>
     </div>
-    <p className="text-[11px] font-bold text-white uppercase leading-relaxed pl-6 border-l border-white/10 ml-2">
+    <p className="text-[13px] text-white leading-relaxed pl-6 border-l border-white/10 ml-2">
       {value || "No significant variance detected."}
     </p>
   </div>
