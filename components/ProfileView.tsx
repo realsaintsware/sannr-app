@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { 
-  Settings, User, Crown, Shield, FileText, Trash2, ExternalLink, 
-  ChevronRight, ScanLine, Download, Upload, CheckCircle2, AlertCircle, X, Check
+import {
+  Settings, User, Crown, Shield, FileText, Trash2, ExternalLink,
+  ChevronRight, ScanLine, Download, Upload, CheckCircle2, AlertCircle, X, Check, Star, Share2
 } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
 
@@ -229,23 +229,49 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
         </div>
 
         <div className="space-y-4">
+          <h3 className="text-[10px] font-bold text-gray-500 tracking-[0.2em] px-1 uppercase">Feedback</h3>
+          <div className="space-y-2">
+            <ProfileRow
+              icon={<Star size={16} className="text-yellow-500" />}
+              label="Rate Us on Google Play"
+              onClick={() => {
+                if (typeof window.Android !== 'undefined' && window.Android) {
+                  window.Android.postMessage(JSON.stringify({ action: 'rateClicked' }));
+                }
+              }}
+            />
+            <ProfileRow
+              icon={<Share2 size={16} className="text-[#00E5FF]" />}
+              label="Share Application"
+              onClick={() => {
+                if (typeof window.Android !== 'undefined' && window.Android) {
+                  window.Android.postMessage(JSON.stringify({ action: 'shareClicked' }));
+                }
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-4">
           <h3 className="text-[10px] font-bold text-gray-500 tracking-[0.2em] px-1 uppercase">Legal & Privacy</h3>
           <div className="space-y-2">
-            <ProfileRow 
-              icon={<Shield size={16} />} 
-              label="Privacy Policy" 
+            <ProfileRow
+              icon={<Shield size={16} />}
+              label="Privacy Policy"
+              onClick={() => window.open('https://saintsware.com/privacy-policy.html', '_blank')}
               action={<ExternalLink size={14} className="text-gray-600" />}
             />
-            <ProfileRow 
-              icon={<FileText size={16} />} 
-              label="Terms of Use" 
+            <ProfileRow
+              icon={<FileText size={16} />}
+              label="Terms of Use"
+              onClick={() => window.open('https://saintsware.com/terms-of-use.html', '_blank')}
               action={<ExternalLink size={14} className="text-gray-600" />}
             />
           </div>
         </div>
 
         <div className="pt-4">
-          <button 
+          <button
             onClick={() => {
               if (window.confirm("ARE YOU SURE? THIS WILL PERMANENTLY ERASE ALL SCANS.")) {
                 if (onUpdateUser) onUpdateUser(prev => ({ ...prev, history: [], avgScore: 0 }));
