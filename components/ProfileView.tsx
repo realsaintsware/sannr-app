@@ -4,6 +4,7 @@ import {
   ChevronRight, ScanLine, Download, Upload, CheckCircle2, AlertCircle, X, Check, Star, Share2
 } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
+import UpgradeModal from './UpgradeModal';
 
 interface ProfileViewProps {
   userData: UserState;
@@ -14,6 +15,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
   const [feedback, setFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showGenderModal, setShowGenderModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [exportFilename, setExportFilename] = useState(`sannr_history_${new Date().toISOString().split('T')[0]}`);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -203,10 +205,17 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
               onClick={() => setShowGenderModal(true)}
               action={<ChevronRight size={14} className="text-gray-600" />}
             />
-            <ProfileRow 
-              icon={<Crown size={16} className="text-yellow-500" />} 
-              label="Current Plan" 
-              value={<span className="text-yellow-500 font-bold uppercase">Pro</span>}
+            <ProfileRow
+              icon={<Crown size={16} className="text-yellow-500" />}
+              label="Current Plan"
+              value={<span className="text-yellow-500 font-bold uppercase">{
+                userData.plan === 'plus_monthly' ? 'Plus' :
+                userData.plan === 'promo_plus_monthly' ? 'Plus (promo)' :
+                userData.plan === 'pro_monthly' ? 'Pro' :
+                userData.plan === 'promo_pro_monthly' ? 'Pro (promo)' :
+                'Free'
+              }</span>}
+              onClick={() => setShowUpgradeModal(true)}
               action={<span className="text-[10px] font-bold text-gray-500 uppercase">Manage</span>}
             />
           </div>
@@ -384,6 +393,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
           </div>
         </div>
       )}
+
+      <UpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} />
     </div>
   );
 };

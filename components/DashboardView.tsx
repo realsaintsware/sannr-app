@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TrendingUp, Zap, ChevronRight, Crown, Sparkles, Star } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
+import UpgradeModal from './UpgradeModal';
 
 interface DashboardViewProps {
   userData: UserState;
@@ -9,6 +10,8 @@ interface DashboardViewProps {
 }
 
 const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, onViewAll }) => {
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
   // Calculate true average from history
   const history = userData.history || [];
   const calculatedAvg = history.length > 0 
@@ -277,9 +280,9 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
                 ))}
                 
                 {/* Upgrade to Plus Card - Neon Gold Theme */}
-                <div 
+                <div
                   className="snap-center shrink-0 w-36 flex flex-col gap-2 group cursor-pointer"
-                  onClick={() => alert("Upgrade to Plus flow initiated.")}
+                  onClick={() => setShowUpgradeModal(true)}
                 >
                   <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#FFD700]/20 via-black to-[#FFA500]/10 border border-[#FFD700]/20 group-hover:border-[#FFD700] transition-all flex flex-col items-center justify-center p-4 text-center shadow-[0_0_15px_rgba(255,215,0,0.1)] group-hover:shadow-[0_0_25px_rgba(255,215,0,0.3)]">
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
@@ -309,6 +312,8 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
       
       {/* Footer spacing for navigation */}
       <div className="h-28"></div>
+
+      <UpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} />
     </div>
   );
 };
