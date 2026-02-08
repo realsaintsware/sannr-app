@@ -9,9 +9,10 @@ interface ResultDetailViewProps {
   history: ScanResult[];
   onBack: () => void;
   onUpdateScan: (scan: ScanResult) => void;
+  swToken?: string;
 }
 
-const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBack, onUpdateScan }) => {
+const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBack, onUpdateScan, swToken }) => {
   console.log("[SANNR DEBUG] ResultDetailView received scan:", JSON.stringify(scan, null, 2));
 
   const [scanExpanded, setScanExpanded] = useState(false);
@@ -152,7 +153,10 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
       const recentImg = isScanMoreRecent ? scan.img : selectedForComparison.img;
       const olderImg = isScanMoreRecent ? selectedForComparison.img : scan.img;
 
-      const res = await compareAesthetics(recentImg, olderImg);
+      if (!swToken) {
+        throw new Error("Not authorized. Please restart the app.");
+      }
+      const res = await compareAesthetics(recentImg, olderImg, swToken);
       setComparisonResult(res);
       setShowCompareModal(false);
     } catch (err) {

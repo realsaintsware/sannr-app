@@ -11,9 +11,11 @@ interface ScanViewProps {
   onBack: () => void;
   onResult: (result: Partial<ScanResult>) => void;
   credits: number;
+  swToken?: string;
+  deviceId?: string;
 }
 
-const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits }) => {
+const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken, deviceId }) => {
   const [selected, setSelected] = useState({ face: true, body: false, vibe: false });
   const [preview, setPreview] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -156,7 +158,10 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits }) => {
     }, 400);
 
     try {
-      const response = await evaluateAesthetic(croppedPreview);
+      if (!swToken) {
+        throw new Error("Not authorized. Please restart the app.");
+      }
+      const response = await evaluateAesthetic(croppedPreview, swToken, deviceId);
       clearInterval(logInterval);
       addLog("Analysis complete. Syncing report...");
       

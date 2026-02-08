@@ -4,7 +4,6 @@
 
 const API_ENDPOINT = 'https://saintsware.com/api/evaluate';
 const API_COMPARE_ENDPOINT = 'https://saintsware.com/api/compare';
-const AUTH_TOKEN = 'Bearer 7|TJLfm2tekBHiGRpOjIw9ODLPTmccb2N0Yrqhn4Efd788f0be';
 
 /**
  * Converts a URL or data URL to a raw base64 string.
@@ -40,17 +39,21 @@ const toRawBase64 = async (input: string): Promise<string> => {
   return input;
 };
 
-export const evaluateAesthetic = async (base64Image: string) => {
+export const evaluateAesthetic = async (base64Image: string, swToken: string, deviceId?: string) => {
   console.log("SaintsServices: Initiating evaluation request...");
-  
-  const imageData = base64Image.startsWith('data:') 
-    ? base64Image 
+
+  if (!swToken) {
+    throw new Error("Authorization token (swToken) is required");
+  }
+
+  const imageData = base64Image.startsWith('data:')
+    ? base64Image
     : `data:image/jpeg;base64,${base64Image}`;
 
   const payload = {
     imageData: imageData,
     selectedGender: "male",
-    deviceUuid: "123e4567-e89b-12d3-a456-426614174000"
+    deviceUuid: deviceId || "unknown"
   };
 
   try {
@@ -59,7 +62,7 @@ export const evaluateAesthetic = async (base64Image: string) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': AUTH_TOKEN,
+        'Authorization': `Bearer ${swToken}`,
         'Accept': 'application/json'
       },
       body: JSON.stringify(payload)
@@ -102,7 +105,11 @@ export const evaluateAesthetic = async (base64Image: string) => {
 /**
  * Compares two images to track aesthetic drift over time.
  */
-export const compareAesthetics = async (image1: string, image2: string) => {
+export const compareAesthetics = async (image1: string, image2: string, swToken: string) => {
+  if (!swToken) {
+    throw new Error("Authorization token (swToken) is required");
+  }
+
   const [base64_1, base64_2] = await Promise.all([
     toRawBase64(image1),
     toRawBase64(image2)
@@ -123,7 +130,7 @@ export const compareAesthetics = async (image1: string, image2: string) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': AUTH_TOKEN,
+        'Authorization': `Bearer ${swToken}`,
         'Accept': 'application/json'
       },
       body: JSON.stringify(payload)

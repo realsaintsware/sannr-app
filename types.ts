@@ -59,6 +59,9 @@ export interface UserState {
   avgScore: number;
   streak: number;
   history: ScanResult[];
+  plan?: string;
+  swToken?: string;
+  deviceId?: string;
 }
 
 export type AppTab = 'dashboard' | 'logs' | 'tips' | 'profile' | 'scan' | 'result' | 'comparison';

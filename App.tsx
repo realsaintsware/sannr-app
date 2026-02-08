@@ -76,13 +76,14 @@ const App: React.FC = () => {
         if (!Number.isNaN(dailyTokens)) {
           console.log('[SANNR DEBUG] Daily tokens:', dailyTokens);
         }
-        if ('tokens' in payload) {
-          setUserData(prev => ({ ...prev, credits: (payload as any).tokens }));
-          console.log('[SANNR DEBUG] Received monthly tokens field:', (payload as any).tokens);
-        }
-        if ('plan' in payload) {          
-          console.log('[SANNR DEBUG] Received plan field:', (payload as any).plan);
-        }
+        setUserData(prev => ({
+          ...prev,
+          credits: 'tokens' in payload ? (payload as any).tokens : prev.credits,
+          plan: 'plan' in payload ? (payload as any).plan : prev.plan,
+          swToken: 'swToken' in payload ? (payload as any).swToken : prev.swToken,
+          deviceId: 'deviceId' in payload ? (payload as any).deviceId : prev.deviceId,
+        }));
+        console.log('[SANNR DEBUG] Updated user data - tokens:', (payload as any).tokens, 'plan:', (payload as any).plan, 'deviceId:', (payload as any).deviceId);
         return;
       }
 
@@ -254,6 +255,8 @@ const App: React.FC = () => {
         onBack={() => setActiveTab('dashboard')}
         onResult={handleNewScan}
         credits={userData.credits}
+        swToken={userData.swToken}
+        deviceId={userData.deviceId}
       />
     );
   }
@@ -286,6 +289,7 @@ const App: React.FC = () => {
               setActiveTab('dashboard');
             }}
             onUpdateScan={handleUpdateScan}
+            swToken={userData.swToken}
           />
         ) : activeTab === 'profile' ? (
           <ProfileView userData={userData} onUpdateUser={setUserData} />
