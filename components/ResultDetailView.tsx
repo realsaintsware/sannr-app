@@ -724,24 +724,27 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
           </div>
           
           <div className="flex-1 overflow-y-auto px-6 pt-6 space-y-4 no-scrollbar pb-32">
-            {history.filter(h => h.id !== scan.id).map(h => (
-              <button 
-                key={h.id}
-                onClick={() => setSelectedForComparison(h)}
-                className={`w-full p-3 flex items-center gap-4 rounded-3xl border transition-all ${selectedForComparison?.id === h.id ? 'bg-[#00E5FF]/10 border-[#00E5FF] shadow-lg' : 'bg-white/5 border-white/10'}`}
-              >
-                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-900 shrink-0 border border-white/10">
-                  <img src={h.img} className="w-full h-full object-cover" alt="Scan thumbnail" />
-                </div>
-                <div className="flex-1 text-left py-1">
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{formatDateString(h.image_date)}</span>
-                    <div className="px-2 py-0.5 bg-white/5 rounded-full text-[8px] font-bold text-white border border-white/5">VAL: {h.overall_rating ?? 0}</div>
+            {history.filter(h => h.id !== scan.id).map(h => {
+              const displayScore = h.overall_rating || h.score || 0;
+              return (
+                <button
+                  key={h.id}
+                  onClick={() => setSelectedForComparison(h)}
+                  className={`w-full p-3 flex items-center gap-4 rounded-3xl border transition-all ${selectedForComparison?.id === h.id ? 'bg-[#00E5FF]/10 border-[#00E5FF] shadow-lg' : 'bg-white/5 border-white/10'}`}
+                >
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-900 shrink-0 border border-white/10 relative">
+                    <img src={h.img} className="w-full h-full object-cover" alt="Scan thumbnail" />
+                    <div className="absolute bottom-1 right-1 bg-black/80 px-2 py-0.5 rounded-lg text-[10px] font-black text-white border border-white/10 backdrop-blur-md">
+                      {displayScore.toFixed(1)}
+                    </div>
                   </div>
-                  <div className="text-sm font-black text-white uppercase italic tracking-tighter">{h.label || "IDENTIFIED"}</div>
-                </div>
-              </button>
-            ))}
+                  <div className="flex-1 text-left py-1">
+                    <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{formatDateString(h.image_date)}</span>
+                    <div className="text-sm font-black text-white uppercase italic tracking-tighter">{h.image_summary || "IDENTIFIED"}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
