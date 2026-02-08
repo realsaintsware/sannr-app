@@ -13,8 +13,16 @@ interface ProfileViewProps {
 const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => {
   const [feedback, setFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [showGenderModal, setShowGenderModal] = useState(false);
   const [exportFilename, setExportFilename] = useState(`sannr_history_${new Date().toISOString().split('T')[0]}`);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleGenderSelect = (gender: 'Male' | 'Female') => {
+    if (typeof window.Android !== 'undefined' && window.Android) {
+      window.Android.postMessage(JSON.stringify({ action: 'updateGender', gender }));
+    }
+    setShowGenderModal(false);
+  };
 
   const showFeedback = (message: string, type: 'success' | 'error' = 'success') => {
     setFeedback({ message, type });
@@ -188,10 +196,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
         <div className="space-y-4">
           <h3 className="text-[10px] font-bold text-gray-500 tracking-[0.2em] px-1 uppercase">Attributes</h3>
           <div className="space-y-2">
-            <ProfileRow 
-              icon={<User size={16} />} 
-              label="Gender" 
-              value="Male" 
+            <ProfileRow
+              icon={<User size={16} />}
+              label="Gender"
+              value={userData.gender || 'Male'}
+              onClick={() => setShowGenderModal(true)}
               action={<ChevronRight size={14} className="text-gray-600" />}
             />
             <ProfileRow 
@@ -335,6 +344,44 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
                  </div>
               </div>
            </div>
+        </div>
+      )}
+
+      {/* Gender Selection Modal */}
+      {showGenderModal && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+          <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+            <div className="px-6 pt-8 pb-4 text-center">
+              <div className="w-14 h-14 rounded-full bg-[#00E5FF]/10 flex items-center justify-center mx-auto mb-4 border border-[#00E5FF]/20">
+                <User size={24} className="text-[#00E5FF]" />
+              </div>
+              <h3 className="text-xl font-black italic uppercase tracking-tighter text-white leading-none">Select Gender</h3>
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mt-3 leading-relaxed">Choose your gender identity</p>
+            </div>
+
+            <div className="p-6 pt-2 space-y-4">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => handleGenderSelect('Male')}
+                  className="flex-1 h-14 rounded-2xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 text-[10px] font-black text-[#00E5FF] uppercase tracking-widest active:scale-95 transition-all hover:bg-[#00E5FF]/20"
+                >
+                  Male
+                </button>
+                <button
+                  onClick={() => handleGenderSelect('Female')}
+                  className="flex-1 h-14 rounded-2xl border border-[#FF6B9D]/30 bg-[#FF6B9D]/10 text-[10px] font-black text-[#FF6B9D] uppercase tracking-widest active:scale-95 transition-all hover:bg-[#FF6B9D]/20"
+                >
+                  Female
+                </button>
+              </div>
+              <button
+                onClick={() => setShowGenderModal(false)}
+                className="w-full h-14 rounded-2xl border border-white/10 bg-white/5 text-[10px] font-black text-gray-400 uppercase tracking-widest active:scale-95 transition-all"
+              >
+                <X size={14} className="inline mr-1" /> Cancel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
