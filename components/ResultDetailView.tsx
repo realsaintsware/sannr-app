@@ -27,6 +27,34 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   const [isComparing, setIsComparing] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [comparisonResult, setComparisonResult] = useState<ComparisonResult | null>(null);
+
+  // Fade in/out state for modals
+  const [compareModalVisible, setCompareModalVisible] = useState(false);
+  const [compareModalRender, setCompareModalRender] = useState(false);
+  const [dateModalVisible, setDateModalVisible] = useState(false);
+  const [dateModalRender, setDateModalRender] = useState(false);
+
+  useEffect(() => {
+    if (showCompareModal) {
+      setCompareModalRender(true);
+      requestAnimationFrame(() => setCompareModalVisible(true));
+    } else {
+      setCompareModalVisible(false);
+      const timer = setTimeout(() => setCompareModalRender(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [showCompareModal]);
+
+  useEffect(() => {
+    if (showEditDateModal) {
+      setDateModalRender(true);
+      requestAnimationFrame(() => setDateModalVisible(true));
+    } else {
+      setDateModalVisible(false);
+      const timer = setTimeout(() => setDateModalRender(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [showEditDateModal]);
   
   // Carousel States
   const [activeMarkerIndex, setActiveMarkerIndex] = useState(0);
@@ -658,8 +686,8 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
       </div>
 
       {/* Edit Date Modal */}
-      {showEditDateModal && (
-        <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+      {dateModalRender && (
+        <div className={`fixed inset-0 z-[110] bg-black/60 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${dateModalVisible ? 'opacity-100' : 'opacity-0'}`}>
            <div className="w-full max-sm:w-full max-w-sm bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[32px] overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
               <div className="px-6 pt-8 pb-4 text-center">
                  <div className="w-12 h-12 rounded-full bg-[#00E5FF]/10 flex items-center justify-center mx-auto mb-4 border border-[#00E5FF]/20">
@@ -702,8 +730,8 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
       )}
 
       {/* Comparison Modal */}
-      {showCompareModal && (
-        <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col animate-in fade-in duration-300">
+      {compareModalRender && (
+        <div className={`fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col transition-opacity duration-300 ${compareModalVisible ? 'opacity-100' : 'opacity-0'}`}>
           <div className="px-6 pt-12 pb-6 flex items-center justify-between border-b border-white/5">
             <div>
               <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">Baseline Comparison</h2>

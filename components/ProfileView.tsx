@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Settings, User, Crown, Shield, FileText, Trash2, ExternalLink,
   ChevronRight, ScanLine, Download, Upload, CheckCircle2, AlertCircle, X, Check, Star, Share2
@@ -18,6 +18,34 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [exportFilename, setExportFilename] = useState(`sannr_history_${new Date().toISOString().split('T')[0]}`);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Fade in/out state for modals
+  const [exportModalVisible, setExportModalVisible] = useState(false);
+  const [exportModalRender, setExportModalRender] = useState(false);
+  const [genderModalVisible, setGenderModalVisible] = useState(false);
+  const [genderModalRender, setGenderModalRender] = useState(false);
+
+  useEffect(() => {
+    if (showExportModal) {
+      setExportModalRender(true);
+      requestAnimationFrame(() => setExportModalVisible(true));
+    } else {
+      setExportModalVisible(false);
+      const timer = setTimeout(() => setExportModalRender(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [showExportModal]);
+
+  useEffect(() => {
+    if (showGenderModal) {
+      setGenderModalRender(true);
+      requestAnimationFrame(() => setGenderModalVisible(true));
+    } else {
+      setGenderModalVisible(false);
+      const timer = setTimeout(() => setGenderModalRender(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [showGenderModal]);
 
   const handleGenderSelect = (gender: 'Male' | 'Female') => {
     if (typeof window.Android !== 'undefined' && window.Android) {
@@ -308,8 +336,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
       </div>
 
       {/* CUSTOM EXPORT MODAL */}
-      {showExportModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+      {exportModalRender && (
+        <div className={`fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${exportModalVisible ? 'opacity-100' : 'opacity-0'}`}>
            <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
               <div className="px-6 pt-8 pb-4 text-center">
                  <div className="w-14 h-14 rounded-full bg-[#00E5FF]/10 flex items-center justify-center mx-auto mb-4 border border-[#00E5FF]/20">
@@ -357,8 +385,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
       )}
 
       {/* Gender Selection Modal */}
-      {showGenderModal && (
-        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+      {genderModalRender && (
+        <div className={`fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${genderModalVisible ? 'opacity-100' : 'opacity-0'}`}>
           <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
             <div className="px-6 pt-8 pb-4 text-center">
               <div className="w-14 h-14 rounded-full bg-[#00E5FF]/10 flex items-center justify-center mx-auto mb-4 border border-[#00E5FF]/20">

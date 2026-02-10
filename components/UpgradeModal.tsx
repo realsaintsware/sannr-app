@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Crown, Zap, Check, Star, Layers } from 'lucide-react';
 
 interface UpgradeModalProps {
@@ -8,6 +8,19 @@ interface UpgradeModalProps {
 
 const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
   const [promoCode, setPromoCode] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => setIsVisible(true));
+    } else {
+      setIsVisible(false);
+      const timer = setTimeout(() => setShouldRender(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   const handleRedeemPromo = () => {
     if (!promoCode.trim()) return;
@@ -22,10 +35,10 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-300">
+    <div className={`fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
       <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
         {/* Header */}
         <div className="px-6 pt-8 pb-4 text-center relative">
@@ -143,15 +156,6 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Cancel Button */}
-        <div className="p-6 pt-2">
-          <button
-            onClick={onClose}
-            className="w-full h-14 rounded-2xl border border-white/10 bg-white/5 text-[10px] font-black text-gray-400 uppercase tracking-widest active:scale-95 transition-all"
-          >
-            <X size={14} className="inline mr-1" /> Cancel
-          </button>
-        </div>
       </div>
     </div>
   );

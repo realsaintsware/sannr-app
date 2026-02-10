@@ -62,6 +62,7 @@ export interface UserState {
   plan?: string;
   swToken?: string;
   deviceId?: string;
+  gender?: string;
 }
 
 export type AppTab = 'dashboard' | 'logs' | 'tips' | 'profile' | 'scan' | 'result' | 'comparison';

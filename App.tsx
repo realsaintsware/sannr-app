@@ -70,7 +70,7 @@ const App: React.FC = () => {
     }
 
     window.receiveFromNative = (payload: any) => {
-      // Daily tokens/credits
+      // Daily tokens/credits (includes gender)
       if (payload && typeof payload === 'object' && 'dailyTokens' in payload) {
         const dailyTokens = Number((payload as any).dailyTokens);
         if (!Number.isNaN(dailyTokens)) {
@@ -82,8 +82,19 @@ const App: React.FC = () => {
           plan: 'plan' in payload ? (payload as any).plan : prev.plan,
           swToken: 'swToken' in payload ? (payload as any).swToken : prev.swToken,
           deviceId: 'deviceId' in payload ? (payload as any).deviceId : prev.deviceId,
+          gender: 'gender' in payload ? (payload as any).gender : prev.gender,
         }));
-        console.log('[SANNR DEBUG] Updated user data - tokens:', (payload as any).tokens, 'plan:', (payload as any).plan, 'deviceId:', (payload as any).deviceId);
+        console.log('[SANNR DEBUG] Updated user data - tokens:', (payload as any).tokens, 'plan:', (payload as any).plan, 'deviceId:', (payload as any).deviceId, 'gender:', (payload as any).gender);
+        return;
+      }
+
+      // Standalone gender update
+      if (payload && typeof payload === 'object' && 'gender' in payload && !('dailyTokens' in payload)) {
+        setUserData(prev => ({
+          ...prev,
+          gender: (payload as any).gender
+        }));
+        console.log('[SANNR DEBUG] Updated gender:', (payload as any).gender);
         return;
       }
 
