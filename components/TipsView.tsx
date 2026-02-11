@@ -1,35 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import { Lightbulb, Sparkles, Camera, Zap, ShieldCheck } from 'lucide-react';
+import { useOrientation } from '../hooks/useOrientation';
 
 const TipsView: React.FC = () => {
-  const [isLandscape, setIsLandscape] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleOrientationChange = () => {
-      // Direct comparison of dimensions is the most reliable way to detect 
-      // if the viewport is physically wider than it is tall in a WebView.
-      const landscape = window.innerWidth > window.innerHeight;
-      setIsLandscape(landscape);
-    };
-
-    // Initial check
-    handleOrientationChange();
-
-    // Listen for resize and orientation events
-    window.addEventListener('resize', handleOrientationChange);
-    window.addEventListener('orientationchange', handleOrientationChange);
-    
-    // Safety check with ResizeObserver
-    const observer = new ResizeObserver(() => handleOrientationChange());
-    if (containerRef.current) observer.observe(containerRef.current);
-
-    return () => {
-      window.removeEventListener('resize', handleOrientationChange);
-      window.removeEventListener('orientationchange', handleOrientationChange);
-      observer.disconnect();
-    };
-  }, []);
+  const { isLandscape, containerRef } = useOrientation();
 
   return (
     <div ref={containerRef} className="flex flex-col min-h-full animate-in fade-in duration-500 bg-black">

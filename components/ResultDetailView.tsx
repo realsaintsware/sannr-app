@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ScanResult, ComparisonResult } from '../types';
 import { compareAesthetics } from '../services/saintsServices';
 import ComparisonView from './ComparisonView';
+import { useOrientation } from '../hooks/useOrientation';
 
 interface ResultDetailViewProps {
   scan: ScanResult;
@@ -15,6 +16,7 @@ interface ResultDetailViewProps {
 const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBack, onUpdateScan, swToken }) => {
   console.log("[SANNR DEBUG] ResultDetailView received scan:", JSON.stringify(scan, null, 2));
 
+  const { isLandscape, containerRef } = useOrientation();
   const [scanExpanded, setScanExpanded] = useState(false);
   const [isDateExpanded, setIsDateExpanded] = useState(false);
   const [positiveMarkersExpanded, setPositiveMarkersExpanded] = useState(true);
@@ -308,14 +310,363 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   // Subtle lift for expansion to prevent overlapping focus areas while keeping metrics visible
   const expansionLift = scanExpanded ? -20 : 0;
 
+  // Landscape: side-by-side with fixed hero, Portrait: stacked vertical scroll
+  if (isLandscape) {
+    return (
+      <div ref={containerRef} className="fixed inset-0 flex flex-row bg-black">
+        {/* Hero - Left Half Fixed */}
+        <div className="w-1/2 h-full relative shrink-0">
+          <img
+            src={scan.img}
+            className="absolute inset-0 w-full h-full object-cover"
+            alt="Subject"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
+
+          {/* Back Button */}
+          <div className="absolute top-10 left-6 z-20">
+            <button
+              onClick={onBack}
+              className="p-3 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-white active:scale-90 transition-all group"
+            >
+              <ChevronLeft size={20} className="group-hover:-translate-x-0.5 transition-transform" />
+            </button>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="absolute top-10 right-6 z-20 flex flex-col items-end gap-3">
+            <button
+              onClick={() => setShowCompareModal(true)}
+              className="p-3 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-[#00E5FF] active:scale-90 transition-transform flex items-center justify-center shadow-xl"
+            >
+              <Layers size={20} />
+            </button>
+            <button
+              onClick={() => {
+                setTempDate(scan.image_date);
+                setShowEditDateModal(true);
+              }}
+              className="p-3 bg-black/40 backdrop-blur-md rounded-full border border-white/10 text-[#00E5FF] active:scale-90 transition-transform flex items-center justify-center shadow-xl"
+            >
+              <Calendar size={20} />
+            </button>
+          </div>
+
+          {/* HUD */}
+          <div
+            className="absolute bottom-[50px] left-6 z-50 touch-none select-none"
+            style={{
+              transform: `translate3d(${pos.x}px, ${pos.y + expansionLift}px, 0)`,
+              transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.2, 0, 0.2, 1)'
+            }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+          >
+            <div className="bg-black/60 backdrop-blur-xl border border-white/10 p-2.5 rounded-2xl w-[170px] shadow-2xl shadow-black opacity-80 group active:opacity-100 transition-opacity">
+              <div className="flex flex-col">
+                <div className="w-full flex items-center justify-between pb-1 mb-1 border-b border-white/5 cursor-grab">
+                  <div className="flex items-center space-x-2 pointer-events-none">
+                    <ScanLine size={14} className="text-[#00E5FF] animate-pulse" />
+                    <span className="text-white text-[9px] font-black tracking-[0.2em] uppercase whitespace-nowrap">VECTOR_STATUS</span>
+                  </div>
+                  <div className="pointer-events-none">
+                    {scanExpanded ? <ChevronUp size={12} className="text-white/50" /> : <ChevronDown size={12} className="text-white/50" />}
+                  </div>
+                </div>
+                <div className="space-y-1.5 mt-1.5">
+                  <div className="flex justify-between text-[9px] font-bold">
+                    <span className="text-gray-500 uppercase tracking-tighter">Shape</span>
+                    <span className="text-white uppercase truncate ml-2 text-right">{scan.facial_shape || 'Oval'}</span>
+                  </div>
+                  <div className="flex justify-between text-[9px] font-bold">
+                    <span className="text-gray-500 uppercase tracking-tighter">Symmetry</span>
+                    <span className="text-white uppercase truncate ml-2 text-right">Optimal</span>
+                  </div>
+                  {scanExpanded && (
+                    <div className="mt-2 space-y-1.5">
+                      <div className="flex justify-between text-[9px] font-bold">
+                        <span className="text-gray-500 uppercase tracking-tighter">Facial Struct</span>
+                        <span className="text-[#00E5FF] font-mono">{(scan.facial_structure_rating ?? 0).toFixed(1)}</span>
+                      </div>
+                      <div className="flex justify-between text-[9px] font-bold">
+                        <span className="text-gray-500 uppercase tracking-tighter">Vibe Vector</span>
+                        <span className="text-white/80 font-mono">{(scan.presence_vibe_rating ?? 0).toFixed(1)}</span>
+                      </div>
+                      <div className="flex justify-between text-[9px] font-bold">
+                        <span className="text-gray-500 uppercase tracking-tighter">Percentile</span>
+                        <span className="text-white/80 font-mono">{scan.comparative_insights?.overall_percentile ?? 0}%</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content - Right Half Scrollable */}
+        <div className="w-1/2 h-full overflow-y-auto bg-black">
+          {/* Score Card */}
+          <div className="relative z-30 px-6 pt-10 mb-6">
+            <div className="bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl p-5 shadow-2xl">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Star size={10} className="text-[#00E5FF] fill-[#00E5FF]" />
+                    <span className="text-[9px] font-black text-[#00E5FF] tracking-[0.2em] whitespace-nowrap">Evaluation Vector</span>
+                  </div>
+                  <h2 className="text-xl font-black text-white italic tracking-tighter leading-tight break-words">
+                    {scan.image_summary || "Vector Analysis Complete"}
+                  </h2>
+                </div>
+                <div className="relative shrink-0 w-16 h-16 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-[#00E5FF] rounded-full blur-xl opacity-20 pointer-events-none" />
+                  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90 z-10 overflow-visible">
+                    <circle cx={center} cy={center} r={radius} stroke="rgba(255,255,255,0.08)" strokeWidth={strokeWidth} fill="transparent" />
+                    <circle cx={center} cy={center} r={radius} stroke="#00E5FF" strokeWidth={strokeWidth} fill="transparent" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 4px rgba(0, 229, 255, 0.6))' }} className="transition-all duration-1000 ease-out" />
+                  </svg>
+                  <div className="absolute inset-0 z-20 flex items-center justify-center">
+                    <span className="text-lg font-black text-white leading-none tracking-tighter text-center">
+                      {scoreValue.toFixed(1)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Attribute Pills */}
+          <div className="px-6 mb-6">
+            <div className="grid grid-cols-3 gap-3">
+              <AttributePill icon={<Activity size={22} />} label="FACE" value={`${(scan.facial_structure_rating ?? 0).toFixed(1)}`} />
+              <AttributePill icon={<Zap size={22} />} label="VIBE" value={`${(scan.presence_vibe_rating ?? 0).toFixed(1)}`} />
+              <AttributePill icon={<User size={22} />} label="BODY" value={`${(scan.physique_rating ?? 0).toFixed(1)}`} />
+            </div>
+          </div>
+
+          {/* Feedback Sections */}
+          <div className="px-6 pb-32">
+            <div className="space-y-8">
+              {/* Evaluator Summary */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <ScanLine size={16} className="text-gray-500" />
+                  <h3 className="text-xs font-bold text-gray-500 tracking-[0.2em]">Evaluator Summary</h3>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                    <RefreshCw size={48} />
+                  </div>
+                  <p className="text-white/90 text-base leading-normal font-medium tracking-tight font-summary">
+                    {scan.evaluator_summary}
+                  </p>
+                </div>
+              </div>
+
+              {/* Positive Markers */}
+              <div className="space-y-4">
+                <button
+                  onClick={() => setPositiveMarkersExpanded(!positiveMarkersExpanded)}
+                  className="w-full flex items-center justify-between group active:scale-95 transition-transform px-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <Check size={16} className="text-[#00FF94]" />
+                    <h3 className="text-xs font-bold text-gray-500 tracking-[0.2em] uppercase">
+                      Positive Identifiers ({scan.positive_feedback?.length || 0})
+                    </h3>
+                  </div>
+                  <ChevronDown size={16} className={`text-gray-600 transition-transform duration-300 ${positiveMarkersExpanded ? 'rotate-180' : ''}`} />
+                </button>
+                {positiveMarkersExpanded && (
+                  <div className="space-y-2">
+                    {scan.positive_feedback?.map((f, i) => (
+                      <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                        <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">"{f}"</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Negative Markers */}
+              <div className="space-y-4">
+                <button
+                  onClick={() => setNegativeMarkersExpanded(!negativeMarkersExpanded)}
+                  className="w-full flex items-center justify-between group active:scale-95 transition-transform px-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <AlertCircle size={16} className="text-[#FF4B4B]" />
+                    <h3 className="text-xs font-bold text-gray-500 tracking-[0.2em] uppercase">
+                      Critical Variance ({scan.negative_feedback?.length || 0})
+                    </h3>
+                  </div>
+                  <ChevronDown size={16} className={`text-gray-600 transition-transform duration-300 ${negativeMarkersExpanded ? 'rotate-180' : ''}`} />
+                </button>
+                {negativeMarkersExpanded && (
+                  <div className="space-y-2">
+                    {scan.negative_feedback?.map((f, i) => (
+                      <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                        <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">"{f}"</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Suggestions */}
+              <div className="space-y-4">
+                <button
+                  onClick={() => setSuggestionsExpanded(!suggestionsExpanded)}
+                  className="w-full flex items-center justify-between group active:scale-95 transition-transform px-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <Lightbulb size={16} className="text-[#00E5FF]" />
+                    <h3 className="text-xs font-bold text-gray-500 tracking-[0.2em] uppercase">
+                      Optimized Roadmap ({scan.suggestions?.length || 0})
+                    </h3>
+                  </div>
+                  <ChevronDown size={16} className={`text-gray-600 transition-transform duration-300 ${suggestionsExpanded ? 'rotate-180' : ''}`} />
+                </button>
+                {suggestionsExpanded && (
+                  <div className="space-y-2">
+                    {scan.suggestions?.map((f, i) => (
+                      <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                        <p className="text-white/90 text-sm leading-relaxed font-medium tracking-tight italic">"{f}"</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Resources */}
+              <div className="space-y-4">
+                <button
+                  onClick={() => setResourcesExpanded(!resourcesExpanded)}
+                  className="w-full flex items-center justify-between group active:scale-95 transition-transform px-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <FileText size={16} className="text-gray-500" />
+                    <h3 className="text-xs font-bold text-gray-500 tracking-[0.2em] uppercase">
+                      Scientific Context ({scan.resources?.length || 0})
+                    </h3>
+                  </div>
+                  <ChevronDown size={16} className={`text-gray-600 transition-transform duration-300 ${resourcesExpanded ? 'rotate-180' : ''}`} />
+                </button>
+                {resourcesExpanded && (
+                  <div className="space-y-2">
+                    {scan.resources?.map((r, i) => (
+                      <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                        <p className="text-gray-400 text-[10px] leading-relaxed font-mono uppercase tracking-tight">{r}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Edit Date Modal */}
+        {dateModalRender && (
+          <div className={`fixed inset-0 z-[110] bg-black/60 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${dateModalVisible ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="w-full max-w-sm bg-black/40 backdrop-blur-3xl border border-white/10 rounded-[32px] overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+              <div className="px-6 pt-8 pb-4 text-center">
+                <div className="w-12 h-12 rounded-full bg-[#00E5FF]/10 flex items-center justify-center mx-auto mb-4 border border-[#00E5FF]/20">
+                  <Calendar size={20} className="text-[#00E5FF]" />
+                </div>
+                <h3 className="text-xl font-black italic uppercase tracking-tighter text-white">Temporal Calibration</h3>
+                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Adjust vector capture timestamp</p>
+              </div>
+              <div className="p-8 space-y-6">
+                <div className="relative group">
+                  <input
+                    type="date"
+                    value={tempDate}
+                    onChange={(e) => setTempDate(e.target.value)}
+                    className="w-full h-16 bg-white/5 border border-white/10 rounded-2xl px-5 text-white font-mono text-lg focus:outline-none focus:border-[#00E5FF] transition-colors appearance-none"
+                  />
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={() => setShowEditDateModal(false)}
+                    className="flex-1 h-14 rounded-2xl border border-white/10 bg-white/5 text-[10px] font-black text-gray-400 uppercase tracking-widest active:scale-95 transition-all"
+                  >
+                    Abort
+                  </button>
+                  <button
+                    onClick={handleUpdateDate}
+                    className="flex-1 h-14 rounded-2xl bg-[#00E5FF] text-[10px] font-black text-black uppercase tracking-widest active:scale-95 transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)]"
+                  >
+                    Calibrate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Comparison Modal */}
+        {compareModalRender && (
+          <div className={`fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col transition-opacity duration-300 ${compareModalVisible ? 'opacity-100' : 'opacity-0'}`}>
+            <div className="px-6 pt-12 pb-6 flex items-center justify-between border-b border-white/5">
+              <div>
+                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">Baseline Comparison</h2>
+                <p className="text-[10px] font-bold text-[#00E5FF] uppercase tracking-widest mt-1">Select vector for variance report</p>
+              </div>
+              <button onClick={() => setShowCompareModal(false)} className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white active:scale-90">
+                <X size={24} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-6 pt-6 space-y-4 pb-32">
+              {history.filter(h => h.id !== scan.id).map(h => {
+                const displayScore = h.overall_rating || h.score || 0;
+                const isSelected = selectedForComparison?.id === h.id;
+                return (
+                  <div key={h.id} className="relative">
+                    <button
+                      onClick={() => setSelectedForComparison(isSelected ? null : h)}
+                      className={`w-full p-3 flex items-center gap-4 rounded-3xl border transition-all ${isSelected ? 'bg-[#00E5FF]/10 border-[#00E5FF] shadow-lg' : 'bg-white/5 border-white/10'}`}
+                    >
+                      <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-900 shrink-0 border border-white/10 relative">
+                        <img src={h.img} className="w-full h-full object-cover" alt="Scan thumbnail" />
+                        <div className="absolute bottom-1 right-1 bg-black/80 px-2 py-0.5 rounded-lg text-[10px] font-black text-white border border-white/10 backdrop-blur-md">
+                          {displayScore.toFixed(1)}
+                        </div>
+                      </div>
+                      <div className={`flex-1 text-left py-1 transition-opacity duration-300 ${isSelected ? 'opacity-0' : 'opacity-100'}`}>
+                        <span className="text-[8px] font-black text-gray-500 uppercase tracking-widest">{formatDateString(h.image_date)}</span>
+                        <div className="text-sm font-black text-white uppercase italic tracking-tighter">{h.image_summary || "IDENTIFIED"}</div>
+                      </div>
+                    </button>
+                    {isSelected && (
+                      <button
+                        onClick={handleStartComparison}
+                        disabled={isComparing}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 h-12 px-4 rounded-2xl font-black text-[9px] tracking-[0.2em] uppercase transition-all flex items-center justify-center gap-2 active:scale-95 border bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.3)]"
+                      >
+                        {isComparing ? <Loader2 size={14} className="animate-spin" /> : <><Layers size={14} /><span>Run Comparison</span></>}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Portrait mode - original layout
   return (
-    <div className="relative w-full flex flex-col bg-black overflow-x-hidden">
-      {/* Wrapper for sharing capture */}
-      <div ref={shareRef} data-share-container className="bg-black flex flex-col">
-        {/* Hero Container - Fixed height for WebView stability */}
-        <div className="relative w-full h-[500px] overflow-hidden bg-black shrink-0">
-          <img 
-            src={scan.img} 
+    <div ref={containerRef} className="relative w-full bg-black flex flex-col min-h-screen">
+      {/* Hero Container - Fixed left panel in landscape, stacked in portrait */}
+      <div className="relative w-full h-[500px]">
+        <div ref={shareRef} data-share-container className="absolute inset-0 bg-black">
+          {/* Hero Image */}
+          <img
+            src={scan.img}
             className="absolute inset-0 w-full h-full object-cover"
             alt="Subject"
           />
@@ -439,9 +790,12 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
             </div>
           </div>
         </div>
+      </div>
 
+      {/* Scrollable Content Panel - Right side in landscape, below hero in portrait */}
+      <div className={`bg-black ${isLandscape ? 'ml-[50%] w-1/2 h-screen overflow-y-auto' : 'w-full'}`}>
         {/* Main Score Card - Flow-based relative positioning for reliability */}
-        <div className="relative z-30 px-6 -mt-10 mb-6">
+        <div className={`relative z-30 px-6 mb-6 ${isLandscape ? 'pt-10' : '-mt-10'}`}>
           <div className="bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl p-5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -499,9 +853,8 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
           <ShareStat label="PERCENTILE" value={`${scan.comparative_insights?.overall_percentile ?? 0}%`} />
           <ShareStat label="STATUS" value="VERIFIED_V2" />
         </div>
-      </div>
 
-      <div className="px-6 pb-32 no-share">
+        <div className="px-6 pb-32 no-share">
         <div className="space-y-8 animate-in fade-in duration-700">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -684,6 +1037,8 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
           </div>
         </div>
       </div>
+      </div>
+      {/* End of Scrollable Content Panel */}
 
       {/* Edit Date Modal */}
       {dateModalRender && (
