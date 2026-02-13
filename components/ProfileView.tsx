@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
 import UpgradeModal from './UpgradeModal';
+import { useModalState } from '../hooks/useModal';
 
 interface ProfileViewProps {
   userData: UserState;
@@ -18,6 +19,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData, onUpdateUser }) => 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [exportFilename, setExportFilename] = useState(`sannr_history_${new Date().toISOString().split('T')[0]}`);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Register modals with context
+  useModalState(showExportModal);
+  useModalState(showGenderModal);
+  useModalState(showUpgradeModal);
 
   // Fade in/out state for modals
   const [exportModalVisible, setExportModalVisible] = useState(false);

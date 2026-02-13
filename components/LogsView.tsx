@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Activity, ArrowUpDown, Calendar, ChevronRight, History, Star, Trash2, User, Zap, X, Check, AlertTriangle } from 'lucide-react';
 import { UserState, ScanResult } from '../types';
+import { useModalState } from '../hooks/useModal';
 
 interface LogsViewProps {
   userData: UserState;
@@ -20,6 +21,9 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [scanToDelete, setScanToDelete] = useState<ScanResult | null>(null);
+
+  // Register modal with context
+  useModalState(showDeleteModal);
 
   // Fade in/out state for delete modal
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -182,7 +186,7 @@ const LogsView: React.FC<LogsViewProps> = ({ userData, onSelectScan, onUpdateUse
       {/* DELETE CONFIRMATION MODAL */}
       {deleteModalRender && scanToDelete && (
         <div className={`fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-center justify-center p-6 transition-opacity duration-300 ${deleteModalVisible ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
+          <div className="w-full max-w-sm bg-black/40 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl pointer-events-auto">
             <div className="px-6 pt-8 pb-4 text-center">
               <div className="w-14 h-14 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4 border border-red-500/20">
                 <AlertTriangle size={24} className="text-red-500" />

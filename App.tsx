@@ -7,6 +7,8 @@ import ScanView from './components/ScanView';
 import ResultDetailView from './components/ResultDetailView';
 import LogsView from './components/LogsView';
 import TipsView from './components/TipsView';
+import { useOrientation } from './hooks/useOrientation';
+import { useModal } from './hooks/useModal';
 
 import { AppTab, UserState, ScanResult } from './types';
 
@@ -30,6 +32,8 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [userData, setUserData] = useState<UserState>(INITIAL_USER);
   const [viewingScan, setViewingScan] = useState<ScanResult | null>(null);
+  const { isLandscape } = useOrientation();
+  const { isModalOpen } = useModal();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -309,7 +313,7 @@ const App: React.FC = () => {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black via-black/90 to-transparent pb-6 pt-10 px-4 pointer-events-none">
+      <div className={`fixed bottom-0 left-0 right-0 z-50 pb-6 pt-10 px-4 pointer-events-none transition-opacity duration-300 ${isLandscape ? '' : 'bg-gradient-to-t from-black via-black/90 to-transparent'} ${isModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <div className="max-w-fit mx-auto flex items-center justify-center gap-1 bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl p-1 pointer-events-auto shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
           <NavIcon icon={<Home size={18} />} label="HOME" isActive={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
           <NavIcon icon={<History size={18} />} label="LOGS" isActive={activeTab === 'logs'} onClick={() => setActiveTab('logs')} />

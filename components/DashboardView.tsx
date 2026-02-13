@@ -3,6 +3,7 @@ import { TrendingUp, Zap, ChevronRight, Crown, Sparkles, Star } from 'lucide-rea
 import { UserState, ScanResult } from '../types';
 import UpgradeModal from './UpgradeModal';
 import { useOrientation } from '../hooks/useOrientation';
+import { useModalState } from '../hooks/useModal';
 
 interface DashboardViewProps {
   userData: UserState;
@@ -13,6 +14,7 @@ interface DashboardViewProps {
 const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, onViewAll }) => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const { isLandscape, containerRef } = useOrientation();
+  useModalState(showUpgradeModal);
 
   // Calculate true average from history
   const history = userData.history || [];

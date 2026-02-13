@@ -4,6 +4,7 @@ import { ScanResult, ComparisonResult } from '../types';
 import { compareAesthetics } from '../services/saintsServices';
 import ComparisonView from './ComparisonView';
 import { useOrientation } from '../hooks/useOrientation';
+import { useModalState } from '../hooks/useModal';
 
 interface ResultDetailViewProps {
   scan: ScanResult;
@@ -35,6 +36,10 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   const [compareModalRender, setCompareModalRender] = useState(false);
   const [dateModalVisible, setDateModalVisible] = useState(false);
   const [dateModalRender, setDateModalRender] = useState(false);
+
+  // Register modals with context
+  useModalState(showCompareModal);
+  useModalState(showEditDateModal);
 
   useEffect(() => {
     if (showCompareModal) {
@@ -321,7 +326,6 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
             className="absolute inset-0 w-full h-full object-cover"
             alt="Subject"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
           {/* Back Button */}
           <div className="absolute top-10 left-6 z-20">
