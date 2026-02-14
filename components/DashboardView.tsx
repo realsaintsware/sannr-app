@@ -18,9 +18,34 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
 
   // Calculate true average from history
   const history = userData.history || [];
-  const calculatedAvg = history.length > 0 
+  const calculatedAvg = history.length > 0
     ? (history.reduce((acc, curr) => acc + (curr.overall_rating || curr.score || 0), 0) / history.length).toFixed(1)
     : "0.0";
+
+  // Calculate real aesthetic trend (difference between recent and older scores)
+  const calculateTrend = () => {
+    if (history.length < 2) return 0;
+
+    // Sort by date (oldest first)
+    const sortedByDate = [...history].sort((a, b) => {
+      const dateA = new Date(a.image_date || a.date || 0).getTime();
+      const dateB = new Date(b.image_date || b.date || 0).getTime();
+      return dateA - dateB;
+    });
+
+    // Split into older half and recent half
+    const midpoint = Math.floor(sortedByDate.length / 2);
+    const olderScans = sortedByDate.slice(0, midpoint);
+    const recentScans = sortedByDate.slice(midpoint);
+
+    // Calculate averages for each half
+    const olderAvg = olderScans.reduce((acc, s) => acc + (s.overall_rating || s.score || 0), 0) / olderScans.length;
+    const recentAvg = recentScans.reduce((acc, s) => acc + (s.overall_rating || s.score || 0), 0) / recentScans.length;
+
+    return recentAvg - olderAvg;
+  };
+
+  const aestheticTrend = calculateTrend();
 
   // Dynamic Streak Calculation
   const calculateStreak = () => {
@@ -131,9 +156,17 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userData, onSelectScan, o
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-neon-teal/10 text-neon-teal border border-neon-teal/20 shadow-[0_0_10px_rgba(0, 240, 255, 0.1)]">
-            <span className="material-symbols-outlined text-[16px]">trending_up</span>
-            <span className="text-xs font-bold">+{history.length > 1 ? (Math.random() * 0.5).toFixed(1) : '0.0'}</span>
+          <div className={`flex items-center gap-1 px-3 py-1.5 rounded-full border shadow-[0_0_10px_rgba(0,240,255,0.1)] ${
+            aestheticTrend >= 0
+              ? 'bg-neon-teal/10 text-neon-teal border-neon-teal/20'
+              : 'bg-red-500/10 text-red-400 border-red-500/20'
+          }`}>
+            <span className="material-symbols-outlined text-[16px]">
+              {aestheticTrend >= 0 ? 'trending_up' : 'trending_down'}
+            </span>
+            <span className="text-xs font-bold">
+              {aestheticTrend >= 0 ? '+' : ''}{aestheticTrend.toFixed(1)}
+            </span>
           </div>
           <p className="text-[10px] text-gray-500 font-mono mt-1 uppercase tracking-tighter">Aesthetic Trend</p>
         </div>
