@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  User, Activity, Zap, RefreshCw, Terminal, 
+import {
+  User, Activity, Zap, RefreshCw, Terminal,
   ChevronLeft, Star, ScanLine, Loader2, X, PlusCircle,
-  ZoomIn, ZoomOut, Move, Calendar
+  ZoomIn, ZoomOut, Move, Calendar, Camera, Library
 } from 'lucide-react';
 import { evaluateAesthetic } from '../services/saintsServices';
 import { ScanResult } from '../types';
@@ -13,9 +13,11 @@ interface ScanViewProps {
   credits: number;
   swToken?: string;
   deviceId?: string;
+  pendingScanImage?: string | null;
+  onClearPendingScanImage?: () => void;
 }
 
-const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken, deviceId }) => {
+const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken, deviceId, pendingScanImage, onClearPendingScanImage }) => {
   const [selected, setSelected] = useState({ face: true, body: false, vibe: false });
   const [preview, setPreview] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -34,6 +36,17 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const toggle = (key: keyof typeof selected) => setSelected(prev => ({ ...prev, [key]: !prev[key] }));
+
+  // Handle incoming image from native app
+  useEffect(() => {
+    if (pendingScanImage) {
+      setPreview(pendingScanImage);
+      setZoom(1);
+      setOffset({ x: 0, y: 0 });
+      setImageDate(new Date().toISOString().split('T')[0]);
+      onClearPendingScanImage?.();
+    }
+  }, [pendingScanImage, onClearPendingScanImage]);
 
   const getCost = () => {
     let cost = 0;
@@ -348,18 +361,47 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
                 </div>
               </div>
             ) : (
-              <div 
-                onClick={() => fileInputRef.current?.click()}
-                className="h-full w-full flex flex-col items-center justify-center min-h-[400px] gap-6 cursor-pointer hover:bg-white/[0.02] transition-colors"
-              >
-                <div className="w-24 h-24 rounded-full bg-[#00E5FF]/5 flex items-center justify-center border border-[#00E5FF]/20 group-hover:scale-110 transition-transform relative">
-                  <div className="absolute inset-0 bg-[#00E5FF]/5 blur-2xl rounded-full" />
-                  <PlusCircle size={40} className="text-[#00E5FF] drop-shadow-[0_0_10px_rgba(0,229,255,0.5)]" />
+              <div className="h-full w-full flex flex-col items-center justify-center min-h-[400px] gap-6">
+                <div className="flex gap-6">
+                  {/* Camera Button */}
+                  <div
+                    onClick={() => {
+                      if (window.Android) {
+                        window.Android.postMessage(JSON.stringify({ action: 'launchCamera' }));
+                      }
+                    }}
+                    className="flex flex-col items-center gap-3 cursor-pointer group"
+                  >
+                    <div className="w-24 h-24 rounded-full bg-[#00E5FF]/5 flex items-center justify-center border border-[#00E5FF]/20 group-hover:scale-110 group-hover:bg-[#00E5FF]/10 transition-all relative">
+                      <div className="absolute inset-0 bg-[#00E5FF]/5 blur-2xl rounded-full" />
+                      <Camera size={40} className="text-[#00E5FF] drop-shadow-[0_0_10px_rgba(0,229,255,0.5)]" />
+                    </div>
+                    <p className="text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em] group-hover:text-[#00E5FF] transition-colors">Camera</p>
+                  </div>
+
+                  {/* Library Button */}
+                  <div
+                    onClick={() => {
+                      if (window.Android) {
+                        window.Android.postMessage(JSON.stringify({ action: 'launchLibrary' }));
+                      } else {
+                        // Fallback for web testing
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    className="flex flex-col items-center gap-3 cursor-pointer group"
+                  >
+                    <div className="w-24 h-24 rounded-full bg-[#00E5FF]/5 flex items-center justify-center border border-[#00E5FF]/20 group-hover:scale-110 group-hover:bg-[#00E5FF]/10 transition-all relative">
+                      <div className="absolute inset-0 bg-[#00E5FF]/5 blur-2xl rounded-full" />
+                      <Library size={40} className="text-[#00E5FF] drop-shadow-[0_0_10px_rgba(0,229,255,0.5)]" />
+                    </div>
+                    <p className="text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em] group-hover:text-[#00E5FF] transition-colors">Library</p>
+                  </div>
                 </div>
-                <div className="text-center space-y-2">
+                <div className="text-center space-y-2 mt-2">
                   <p className="text-white font-black italic uppercase tracking-tighter text-xl">Upload Vector</p>
-                  <p className="text-gray-500 text-[10px] font-bold uppercase tracking-[0.3em] max-w-[200px] window.leading-relaxed">
-                    Select a clear portrait or lifestyle image for evaluation
+                  <p className="text-gray-500 text-[10px] font-bold uppercase tracking-[0.3em] max-w-[240px] leading-relaxed">
+                    Capture or select a clear portrait for evaluation
                   </p>
                 </div>
                 <input ref={fileInputRef} type="file" className="hidden" accept="image/*" onChange={handleFileSelect} />

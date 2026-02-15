@@ -32,6 +32,7 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [userData, setUserData] = useState<UserState>(INITIAL_USER);
   const [viewingScan, setViewingScan] = useState<ScanResult | null>(null);
+  const [pendingScanImage, setPendingScanImage] = useState<string | null>(null);
   const { isLandscape } = useOrientation();
   const { isModalOpen } = useModal();
 
@@ -99,6 +100,14 @@ const App: React.FC = () => {
           gender: (payload as any).gender
         }));
         console.log('[SANNR DEBUG] Updated gender:', (payload as any).gender);
+        return;
+      }
+
+      // Scan image ready from native camera/library
+      if (payload && typeof payload === 'object' && payload.action === 'scanImageReady' && 'imageData' in payload) {
+        console.log('[SANNR DEBUG] Received scanImageReady from native');
+        setPendingScanImage((payload as any).imageData);
+        setActiveTab('scan');
         return;
       }
 
@@ -272,6 +281,8 @@ const App: React.FC = () => {
         credits={userData.credits}
         swToken={userData.swToken}
         deviceId={userData.deviceId}
+        pendingScanImage={pendingScanImage}
+        onClearPendingScanImage={() => setPendingScanImage(null)}
       />
     );
   }
