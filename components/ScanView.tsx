@@ -229,6 +229,8 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
           presence_percentile: 0,
           summary: "No comparison data available."
         },
+        goldenScore: faceData?.goldenScore,
+        goldenBreakdown: faceData?.goldenBreakdown,
         attributes: {
           face: `${facialRating.toFixed(1)}`,
           body: `${physiqueRating.toFixed(1)}`,

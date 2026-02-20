@@ -384,22 +384,26 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                     <span className="text-white uppercase truncate ml-2 text-right">{scan.facial_shape || 'Oval'}</span>
                   </div>
                   <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Symmetry</span>
-                    <span className="text-white uppercase truncate ml-2 text-right">Optimal</span>
+                    <span className="text-gray-500 uppercase tracking-tighter">Golden Score</span>
+                    <span className="text-[#00E5FF] font-mono">{scan.goldenBreakdown ? scan.goldenBreakdown.total10.toFixed(1) : '—'}</span>
                   </div>
-                  {scanExpanded && (
+                  {scanExpanded && scan.goldenBreakdown && (
                     <div className="mt-2 space-y-1.5">
                       <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Facial Struct</span>
-                        <span className="text-[#00E5FF] font-mono">{(scan.facial_structure_rating ?? 0).toFixed(1)}</span>
+                        <span className="text-gray-500 uppercase tracking-tighter">Mouth/Nose</span>
+                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.mouthScore * 100)}%</span>
                       </div>
                       <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Vibe Vector</span>
-                        <span className="text-white/80 font-mono">{(scan.presence_vibe_rating ?? 0).toFixed(1)}</span>
+                        <span className="text-gray-500 uppercase tracking-tighter">Eye Spacing</span>
+                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.eyeScore * 100)}%</span>
                       </div>
                       <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Percentile</span>
-                        <span className="text-white/80 font-mono">{scan.comparative_insights?.overall_percentile ?? 0}%</span>
+                        <span className="text-gray-500 uppercase tracking-tighter">Nose/Face</span>
+                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.noseScore * 100)}%</span>
+                      </div>
+                      <div className="flex justify-between text-[9px] font-bold">
+                        <span className="text-gray-500 uppercase tracking-tighter">Face H:W</span>
+                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.faceHWScore * 100)}%</span>
                       </div>
                     </div>
                   )}
@@ -767,26 +771,30 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                     <span className="text-white uppercase truncate ml-2 text-right">{scan.facial_shape || 'Oval'}</span>
                   </div>
                   <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Symmetry</span>
-                    <span className="text-white uppercase truncate ml-2 text-right">Optimal</span>
+                    <span className="text-gray-500 uppercase tracking-tighter">Golden Score</span>
+                    <span className="text-[#00E5FF] font-mono">{scan.goldenBreakdown ? scan.goldenBreakdown.total10.toFixed(1) : '—'}</span>
                   </div>
-      
+
                   {/* Detailed metrics - toggled via CSS for share clone compatibility */}
-                  <div 
+                  <div
                     className="hud-expanded-content mt-2 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-300"
-                    style={{ display: scanExpanded ? 'block' : 'none' }}
+                    style={{ display: scanExpanded && scan.goldenBreakdown ? 'block' : 'none' }}
                   >
                     <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Facial Struct</span>
-                      <span className="text-[#00E5FF] font-mono">{(scan.facial_structure_rating ?? 0).toFixed(1)}</span>
+                      <span className="text-gray-500 uppercase tracking-tighter">Mouth/Nose</span>
+                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.mouthScore ?? 0) * 100)}%</span>
                     </div>
                     <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Vibe Vector</span>
-                      <span className="text-white/80 font-mono">{(scan.presence_vibe_rating ?? 0).toFixed(1)}</span>
+                      <span className="text-gray-500 uppercase tracking-tighter">Eye Spacing</span>
+                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.eyeScore ?? 0) * 100)}%</span>
                     </div>
                     <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Percentile</span>
-                      <span className="text-white/80 font-mono">{scan.comparative_insights?.overall_percentile ?? 0}%</span>
+                      <span className="text-gray-500 uppercase tracking-tighter">Nose/Face</span>
+                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.noseScore ?? 0) * 100)}%</span>
+                    </div>
+                    <div className="flex justify-between text-[9px] font-bold">
+                      <span className="text-gray-500 uppercase tracking-tighter">Face H:W</span>
+                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.faceHWScore ?? 0) * 100)}%</span>
                     </div>
                   </div>
                 </div>

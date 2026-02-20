@@ -29,6 +29,16 @@ export interface ScanResult {
   };
   comparativeOverall?: number;
 
+  // Golden ratio analysis from native FaceAnalyzer
+  goldenScore?: number;
+  goldenBreakdown?: {
+    mouthScore: number;
+    eyeScore: number;
+    noseScore: number;
+    faceHWScore: number;
+    total10: number;
+  };
+
   // UI Convenience (Legacy compatibility)
   attributes: {
     face?: string;
