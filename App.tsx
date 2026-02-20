@@ -240,7 +240,14 @@ const App: React.FC = () => {
             evaluator_summary: evaluatorSummary,
             image_summary: imageSummary,
             comparative_insights: comparativeInsights,
-            comparativeOverall: comparativeOverall
+            comparativeOverall: comparativeOverall,
+            goldenScore: s.goldenScore != null ? Number(s.goldenScore) : undefined,
+            goldenBreakdown: s.goldenBreakdown ?? undefined,
+            symmetryPercent: s.symmetryPercent != null ? Number(s.symmetryPercent) : undefined,
+            mouthToFaceWidthPercent: s.mouthToFaceWidthPercent != null ? Number(s.mouthToFaceWidthPercent) : undefined,
+            eyeSpacingRatio: s.eyeSpacingRatio != null ? Number(s.eyeSpacingRatio) : undefined,
+            faceRatio: s.faceRatio != null ? Number(s.faceRatio) : undefined,
+            noseToFaceRatio: s.noseToFaceRatio != null ? Number(s.noseToFaceRatio) : undefined,
           } as ScanResult;
         });
 

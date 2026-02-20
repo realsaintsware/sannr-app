@@ -37,7 +37,7 @@ function qualitativeDevLabel(signedPct: number, lowWord: string, hiWord: string)
   const abs = Math.abs(signedPct);
   if (abs < 5) return 'ideal';
   const word = signedPct < 0 ? lowWord : hiWord;
-  if (abs < 15) return `slightly ${word}`;
+  if (abs < 15) return `a bit ${word}`;
   return word;
 }
 
@@ -417,7 +417,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                 <div className="w-full flex items-center justify-between pb-1 mb-1 border-b border-white/5 cursor-grab">
                   <div className="flex items-center space-x-2 pointer-events-none">
                     <ScanLine size={14} className="text-[#00E5FF] animate-pulse" />
-                    <span className="text-white text-[9px] font-black tracking-[0.2em] uppercase whitespace-nowrap">VECTOR_STATUS</span>
+                    <span className="text-white text-[9px] font-black tracking-[0.2em] uppercase whitespace-nowrap">FACIAL_SCAN</span>
                   </div>
                   <div className="pointer-events-none">
                     {scanExpanded ? <ChevronUp size={12} className="text-white/50" /> : <ChevronDown size={12} className="text-white/50" />}
@@ -769,7 +769,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                 <div className="w-full flex items-center justify-between pb-1 mb-1 border-b border-white/5 cursor-grab active:grabbing">
                   <div className="flex items-center space-x-2 pointer-events-none">
                     <ScanLine size={14} className="text-[#00E5FF] animate-pulse" />
-                    <span className="text-white text-[9px] font-black tracking-[0.2em] uppercase whitespace-nowrap">VECTOR_STATUS</span>
+                    <span className="text-white text-[9px] font-black tracking-[0.2em] uppercase whitespace-nowrap">FACIAL_SCAN</span>
                   </div>
                   <div className="pointer-events-none">
                     <div className="hud-arrow-up" style={{ display: scanExpanded ? 'block' : 'none' }}>
@@ -1146,7 +1146,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
   );
 };
 
-// Shared VECTOR_STATUS metrics for both landscape and portrait HUDs.
+// Shared FACIAL_SCAN metrics for both landscape and portrait HUDs.
 // When useStyleToggle is true, expanded content uses style={{ display }} for share-clone compatibility.
 const VectorStatusMetrics: React.FC<{ scan: ScanResult; scanExpanded: boolean; useStyleToggle?: boolean }> = ({ scan, scanExpanded, useStyleToggle }) => {
   const sym = symmetryLabel(scan.symmetryPercent ?? 0);
@@ -1182,7 +1182,7 @@ const VectorStatusMetrics: React.FC<{ scan: ScanResult; scanExpanded: boolean; u
     <div className="mt-2 space-y-1.5">
       {expandedRows.map((row, i) => (
         <div key={i} className="flex justify-between text-[9px] font-bold">
-          <span className="text-gray-500 uppercase tracking-tighter">{row.label}</span>
+          <span className="text-white uppercase tracking-tighter">{row.label}</span>
           <span className={`uppercase truncate ml-2 text-right ${closenessColor(row.closeness)}`}>{row.text}</span>
         </div>
       ))}
@@ -1192,12 +1192,12 @@ const VectorStatusMetrics: React.FC<{ scan: ScanResult; scanExpanded: boolean; u
   return (
     <div className="space-y-1.5 mt-1.5">
       <div className="flex justify-between text-[9px] font-bold">
-        <span className="text-gray-500 uppercase tracking-tighter">Shape</span>
+        <span className="text-white uppercase tracking-tighter">Shape</span>
         <span className="text-white uppercase truncate ml-2 text-right">{shapeDisplay}</span>
       </div>
       {hasFaceData && (
         <div className="flex justify-between text-[9px] font-bold">
-          <span className="text-gray-500 uppercase tracking-tighter">Symmetry drift</span>
+          <span className="text-white uppercase tracking-tighter">Symmetry drift</span>
           <span className={`uppercase truncate ml-2 text-right ${closenessColor(sym.closeness)}`}>{sym.text}</span>
         </div>
       )}
