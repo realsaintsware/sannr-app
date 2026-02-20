@@ -29,6 +29,13 @@ export interface ScanResult {
   };
   comparativeOverall?: number;
 
+  // Face analysis ratios from native FaceAnalyzer
+  symmetryPercent?: number;
+  mouthToFaceWidthPercent?: number;
+  eyeSpacingRatio?: number;
+  faceRatio?: number;
+  noseToFaceRatio?: number;
+
   // Golden ratio analysis from native FaceAnalyzer
   goldenScore?: number;
   goldenBreakdown?: {

@@ -6,6 +6,51 @@ import ComparisonView from './ComparisonView';
 import { useOrientation } from '../hooks/useOrientation';
 import { useModalState } from '../hooks/useModal';
 
+// --- Qualitative label helpers (matching old Kotlin MetricBadgeRow logic) ---
+
+function symmetryLabel(v: number): { text: string; closeness: number } {
+  const text = v <= 6 ? 'excellent' : v <= 12 ? 'good' : v <= 25 ? 'fair' : 'poor';
+  const closeness = Math.max(0, Math.min(1, 1 - v / 25));
+  return { text, closeness };
+}
+
+function mouthFaceWidthLabel(vPct: number): { text: string; closeness: number } {
+  const text = vPct >= 33 && vPct <= 45 ? 'ideal' : vPct < 33 ? 'narrower than ideal' : 'wider than ideal';
+  let closeness: number;
+  if (vPct >= 33 && vPct <= 45) {
+    closeness = 1;
+  } else if (vPct >= 28 && vPct < 33) {
+    closeness = (vPct - 28) / (33 - 28);
+  } else if (vPct > 45 && vPct <= 50) {
+    closeness = (50 - vPct) / (50 - 45);
+  } else {
+    closeness = 0;
+  }
+  return { text, closeness: Math.max(0, Math.min(1, closeness)) };
+}
+
+function signedDeviationPct(value: number, ideal: number): number {
+  return ((value - ideal) / ideal) * 100;
+}
+
+function qualitativeDevLabel(signedPct: number, lowWord: string, hiWord: string): string {
+  const abs = Math.abs(signedPct);
+  if (abs < 5) return 'ideal';
+  const word = signedPct < 0 ? lowWord : hiWord;
+  if (abs < 15) return `slightly ${word}`;
+  return word;
+}
+
+function closenessFromDev(signedPct: number, capPct: number = 30): number {
+  return Math.max(0, Math.min(1, 1 - Math.abs(signedPct) / capPct));
+}
+
+function closenessColor(c: number): string {
+  if (c >= 0.7) return 'text-[#00FF94]';
+  if (c >= 0.4) return 'text-[#FFD700]';
+  return 'text-[#FF4B4B]';
+}
+
 interface ResultDetailViewProps {
   scan: ScanResult;
   history: ScanResult[];
@@ -378,36 +423,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                     {scanExpanded ? <ChevronUp size={12} className="text-white/50" /> : <ChevronDown size={12} className="text-white/50" />}
                   </div>
                 </div>
-                <div className="space-y-1.5 mt-1.5">
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Shape</span>
-                    <span className="text-white uppercase truncate ml-2 text-right">{scan.facial_shape || 'Oval'}</span>
-                  </div>
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Golden Score</span>
-                    <span className="text-[#00E5FF] font-mono">{scan.goldenBreakdown ? scan.goldenBreakdown.total10.toFixed(1) : '—'}</span>
-                  </div>
-                  {scanExpanded && scan.goldenBreakdown && (
-                    <div className="mt-2 space-y-1.5">
-                      <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Mouth/Nose</span>
-                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.mouthScore * 100)}%</span>
-                      </div>
-                      <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Eye Spacing</span>
-                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.eyeScore * 100)}%</span>
-                      </div>
-                      <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Nose/Face</span>
-                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.noseScore * 100)}%</span>
-                      </div>
-                      <div className="flex justify-between text-[9px] font-bold">
-                        <span className="text-gray-500 uppercase tracking-tighter">Face H:W</span>
-                        <span className="text-white/80 font-mono">{Math.round(scan.goldenBreakdown.faceHWScore * 100)}%</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <VectorStatusMetrics scan={scan} scanExpanded={scanExpanded} />
               </div>
             </div>
           </div>
@@ -765,39 +781,7 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
                   </div>
                 </div>
       
-                <div className="space-y-1.5 mt-1.5">
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Shape</span>
-                    <span className="text-white uppercase truncate ml-2 text-right">{scan.facial_shape || 'Oval'}</span>
-                  </div>
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span className="text-gray-500 uppercase tracking-tighter">Golden Score</span>
-                    <span className="text-[#00E5FF] font-mono">{scan.goldenBreakdown ? scan.goldenBreakdown.total10.toFixed(1) : '—'}</span>
-                  </div>
-
-                  {/* Detailed metrics - toggled via CSS for share clone compatibility */}
-                  <div
-                    className="hud-expanded-content mt-2 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-300"
-                    style={{ display: scanExpanded && scan.goldenBreakdown ? 'block' : 'none' }}
-                  >
-                    <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Mouth/Nose</span>
-                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.mouthScore ?? 0) * 100)}%</span>
-                    </div>
-                    <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Eye Spacing</span>
-                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.eyeScore ?? 0) * 100)}%</span>
-                    </div>
-                    <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Nose/Face</span>
-                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.noseScore ?? 0) * 100)}%</span>
-                    </div>
-                    <div className="flex justify-between text-[9px] font-bold">
-                      <span className="text-gray-500 uppercase tracking-tighter">Face H:W</span>
-                      <span className="text-white/80 font-mono">{Math.round((scan.goldenBreakdown?.faceHWScore ?? 0) * 100)}%</span>
-                    </div>
-                  </div>
-                </div>
+                <VectorStatusMetrics scan={scan} scanExpanded={scanExpanded} useStyleToggle />
               </div>
             </div>
           </div>
@@ -1157,6 +1141,75 @@ const ResultDetailView: React.FC<ResultDetailViewProps> = ({ scan, history, onBa
             })}
           </div>
         </div>
+      )}
+    </div>
+  );
+};
+
+// Shared VECTOR_STATUS metrics for both landscape and portrait HUDs.
+// When useStyleToggle is true, expanded content uses style={{ display }} for share-clone compatibility.
+const VectorStatusMetrics: React.FC<{ scan: ScanResult; scanExpanded: boolean; useStyleToggle?: boolean }> = ({ scan, scanExpanded, useStyleToggle }) => {
+  const sym = symmetryLabel(scan.symmetryPercent ?? 0);
+  const hasFaceData = scan.symmetryPercent != null;
+
+  const shapeDisplay = (scan.facial_shape || 'Oval').length > 20
+    ? (scan.facial_shape || 'Oval').slice(0, 20) + '...'
+    : (scan.facial_shape || 'Oval');
+
+  // Compute expanded metric rows
+  const expandedRows: { label: string; text: string; closeness: number }[] = [];
+  if (hasFaceData) {
+    const mfw = mouthFaceWidthLabel(scan.mouthToFaceWidthPercent ?? 0);
+    expandedRows.push({ label: 'Mouth / Face W', ...mfw });
+
+    if (scan.eyeSpacingRatio != null) {
+      const dev = signedDeviationPct(scan.eyeSpacingRatio, 1.0);
+      expandedRows.push({ label: 'Eye spacing', text: qualitativeDevLabel(dev, 'narrower', 'wider'), closeness: closenessFromDev(dev) });
+    }
+    if (scan.faceRatio != null) {
+      const dev = signedDeviationPct(scan.faceRatio, 1.33);
+      expandedRows.push({ label: 'Face H/W', text: qualitativeDevLabel(dev, 'shorter', 'taller'), closeness: closenessFromDev(dev) });
+    }
+    if (scan.noseToFaceRatio != null) {
+      const dev = signedDeviationPct(scan.noseToFaceRatio, 0.33);
+      expandedRows.push({ label: 'Nose/Face H', text: qualitativeDevLabel(dev, 'shorter nose', 'longer nose'), closeness: closenessFromDev(dev) });
+    }
+  }
+
+  const showExpanded = scanExpanded && expandedRows.length > 0;
+
+  const expandedContent = (
+    <div className="mt-2 space-y-1.5">
+      {expandedRows.map((row, i) => (
+        <div key={i} className="flex justify-between text-[9px] font-bold">
+          <span className="text-gray-500 uppercase tracking-tighter">{row.label}</span>
+          <span className={`uppercase truncate ml-2 text-right ${closenessColor(row.closeness)}`}>{row.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="space-y-1.5 mt-1.5">
+      <div className="flex justify-between text-[9px] font-bold">
+        <span className="text-gray-500 uppercase tracking-tighter">Shape</span>
+        <span className="text-white uppercase truncate ml-2 text-right">{shapeDisplay}</span>
+      </div>
+      {hasFaceData && (
+        <div className="flex justify-between text-[9px] font-bold">
+          <span className="text-gray-500 uppercase tracking-tighter">Symmetry drift</span>
+          <span className={`uppercase truncate ml-2 text-right ${closenessColor(sym.closeness)}`}>{sym.text}</span>
+        </div>
+      )}
+      {useStyleToggle ? (
+        <div
+          className="hud-expanded-content animate-in fade-in slide-in-from-top-2 duration-300"
+          style={{ display: showExpanded ? 'block' : 'none' }}
+        >
+          {expandedContent}
+        </div>
+      ) : (
+        showExpanded && expandedContent
       )}
     </div>
   );

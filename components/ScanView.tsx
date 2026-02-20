@@ -229,6 +229,11 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
           presence_percentile: 0,
           summary: "No comparison data available."
         },
+        symmetryPercent: faceData?.symmetryPercent,
+        mouthToFaceWidthPercent: faceData?.mouthToFaceWidthPercent,
+        eyeSpacingRatio: faceData?.eyeSpacingRatio,
+        faceRatio: faceData?.faceRatio,
+        noseToFaceRatio: faceData?.noseToFaceRatio,
         goldenScore: faceData?.goldenScore,
         goldenBreakdown: faceData?.goldenBreakdown,
         attributes: {
