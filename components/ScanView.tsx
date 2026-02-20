@@ -5,7 +5,8 @@ import {
   ZoomIn, ZoomOut, Move, Calendar, Camera, Library
 } from 'lucide-react';
 import { evaluateAesthetic } from '../services/saintsServices';
-import { ScanResult } from '../types';
+import { ScanResult, FaceAnalysisData } from '../types';
+import FaceOverlayCanvas from './FaceOverlayCanvas';
 
 interface ScanViewProps {
   onBack: () => void;
@@ -15,15 +16,21 @@ interface ScanViewProps {
   deviceId?: string;
   pendingScanImage?: string | null;
   onClearPendingScanImage?: () => void;
+  pendingFaceAnalysis?: FaceAnalysisData | null;
+  onClearPendingFaceAnalysis?: () => void;
 }
 
-const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken, deviceId, pendingScanImage, onClearPendingScanImage }) => {
+const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken, deviceId, pendingScanImage, onClearPendingScanImage, pendingFaceAnalysis, onClearPendingFaceAnalysis }) => {
   const [selected, setSelected] = useState({ face: true, body: false, vibe: false });
   const [preview, setPreview] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
   const [logMessages, setLogMessages] = useState<string[]>([]);
   const [imageDate, setImageDate] = useState<string>(new Date().toISOString().split('T')[0]);
+
+  // Face analysis overlay
+  const [faceData, setFaceData] = useState<FaceAnalysisData | null>(null);
+  const [overlaySize, setOverlaySize] = useState({ w: 0, h: 0 });
 
   // Transform States
   const [zoom, setZoom] = useState(1);
@@ -45,8 +52,24 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
       setOffset({ x: 0, y: 0 });
       setImageDate(new Date().toISOString().split('T')[0]);
       onClearPendingScanImage?.();
+
+      if (pendingFaceAnalysis) {
+        setFaceData(pendingFaceAnalysis);
+        onClearPendingFaceAnalysis?.();
+      }
     }
-  }, [pendingScanImage, onClearPendingScanImage]);
+  }, [pendingScanImage, onClearPendingScanImage, pendingFaceAnalysis, onClearPendingFaceAnalysis]);
+
+  // Track image container size for overlay canvas
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setOverlaySize({ w: entry.contentRect.width, h: entry.contentRect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const getCost = () => {
     let cost = 0;
@@ -288,6 +311,22 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
                   alt="Selected Vector" 
                 />
                 
+                {faceData && faceData.landmarks.length > 0 && overlaySize.w > 0 && !isAnalyzing && (
+                  <div
+                    className="absolute inset-0 pointer-events-none z-10"
+                    style={{
+                      transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`,
+                      transformOrigin: 'center center',
+                    }}
+                  >
+                    <FaceOverlayCanvas
+                      faceData={faceData}
+                      containerWidth={overlaySize.w}
+                      containerHeight={overlaySize.h}
+                    />
+                  </div>
+                )}
+
                 <div className="absolute inset-0 border-[30px] border-black/40 pointer-events-none transition-opacity duration-300" style={{ opacity: isDragging ? 1 : 0.6 }}>
                   <div className="w-full h-full border border-white/10 grid grid-cols-3 grid-rows-3 opacity-20">
                     {[...Array(9)].map((_, i) => <div key={i} className="border-[0.5px] border-white/20" />)}
@@ -338,8 +377,8 @@ const ScanView: React.FC<ScanViewProps> = ({ onBack, onResult, credits, swToken,
                     )}
                     
                     {!isAnalyzing && (
-                      <button 
-                        onClick={() => setPreview(null)}
+                      <button
+                        onClick={() => { setPreview(null); setFaceData(null); }}
                         onPointerDown={e => e.stopPropagation()}
                         className="ui-control w-10 h-10 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white active:scale-90 shadow-lg pointer-events-auto"
                       >

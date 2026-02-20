@@ -65,6 +65,29 @@ export interface UserState {
   gender?: string;
 }
 
+export interface FaceAnalysisData {
+  faceDetected: boolean;
+  imageWidth: number;
+  imageHeight: number;
+  landmarks: { x: number; y: number }[];
+  symmetryPercent: number;
+  mouthToFaceWidthPercent: number;
+  faceRatio?: number;
+  mouthToNoseRatio?: number;
+  eyeSpacingRatio?: number;
+  noseToFaceRatio?: number;
+  faceQualityScore?: number;
+  faceQualityFlags: string[];
+  goldenScore?: number;
+  goldenBreakdown?: {
+    mouthScore: number;
+    eyeScore: number;
+    noseScore: number;
+    faceHWScore: number;
+    total10: number;
+  };
+}
+
 export type AppTab = 'dashboard' | 'logs' | 'tips' | 'profile' | 'scan' | 'result' | 'comparison';
 
 // Global declarations for Native Android Bridge

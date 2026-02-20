@@ -10,7 +10,7 @@ import TipsView from './components/TipsView';
 import { useOrientation } from './hooks/useOrientation';
 import { useModal } from './hooks/useModal';
 
-import { AppTab, UserState, ScanResult } from './types';
+import { AppTab, UserState, ScanResult, FaceAnalysisData } from './types';
 
 declare global {
   interface Window {
@@ -33,6 +33,7 @@ const App: React.FC = () => {
   const [userData, setUserData] = useState<UserState>(INITIAL_USER);
   const [viewingScan, setViewingScan] = useState<ScanResult | null>(null);
   const [pendingScanImage, setPendingScanImage] = useState<string | null>(null);
+  const [pendingFaceAnalysis, setPendingFaceAnalysis] = useState<FaceAnalysisData | null>(null);
   const { isLandscape } = useOrientation();
   const { isModalOpen } = useModal();
 
@@ -107,6 +108,29 @@ const App: React.FC = () => {
       if (payload && typeof payload === 'object' && payload.action === 'scanImageReady' && 'imageData' in payload) {
         console.log('[SANNR DEBUG] Received scanImageReady from native');
         setPendingScanImage((payload as any).imageData);
+
+        // Capture face analysis data if present
+        if (payload.faceDetected && payload.landmarks) {
+          setPendingFaceAnalysis({
+            faceDetected: true,
+            imageWidth: payload.imageWidth,
+            imageHeight: payload.imageHeight,
+            landmarks: payload.landmarks,
+            symmetryPercent: payload.symmetryPercent ?? 0,
+            mouthToFaceWidthPercent: payload.mouthToFaceWidthPercent ?? 0,
+            faceRatio: payload.faceRatio,
+            mouthToNoseRatio: payload.mouthToNoseRatio,
+            eyeSpacingRatio: payload.eyeSpacingRatio,
+            noseToFaceRatio: payload.noseToFaceRatio,
+            faceQualityScore: payload.faceQualityScore,
+            faceQualityFlags: payload.faceQualityFlags ?? [],
+            goldenScore: payload.goldenScore,
+            goldenBreakdown: payload.goldenBreakdown,
+          });
+        } else {
+          setPendingFaceAnalysis(null);
+        }
+
         setActiveTab('scan');
         return;
       }
@@ -283,6 +307,8 @@ const App: React.FC = () => {
         deviceId={userData.deviceId}
         pendingScanImage={pendingScanImage}
         onClearPendingScanImage={() => setPendingScanImage(null)}
+        pendingFaceAnalysis={pendingFaceAnalysis}
+        onClearPendingFaceAnalysis={() => setPendingFaceAnalysis(null)}
       />
     );
   }
